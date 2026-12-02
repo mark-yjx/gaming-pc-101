@@ -1,0 +1,234 @@
+<section class="chapter" id="keyboard" data-nav="外设 · 键盘" aria-labelledby="keyboard-title">
+<header class="chap-head"><span class="chapno" aria-hidden="true">@@NUMBER@@</span>
+<h2 class="title" id="keyboard-title">一颗按键怎样报告按下和松开</h2>
+</header>
+<p class="lead">按住 A 向左移动，手指没有完全离开键帽，只轻轻抬起一点，又按下去。电脑会收到一次持续按住，还是两次独立按下？先看手指推动的轴，再看固件怎么判定按下和松开，最后看 USB 什么时候把结果交给电脑。</p>
+<nav class="topic-links" aria-label="键盘章节内导航"><a href="#key-switches">红青黑茶轴</a><a href="#hall-keys">磁轴与回报率</a><a href="#rt-demo">RT 键程动图</a><a href="#rs-demo">RS / SOCD 双键动图</a><a href="#keycaps">PBT、ABS 与金属键帽</a></nav>
+<h3 id="key-switches">机械键盘的红、黑、茶、青轴，手指感觉到什么？</h3>
+<p>经典机械轴里，键帽推着轴心沿导轨移动，弹簧阻止它继续下沉，金属触点在特定位置接通。键盘扫描触点、处理消抖并报告键位。手指感到的阻力转折叫<strong>段落感</strong>，它和电路接通的时刻可以略有不同。下面按 CHERRY MX 家族理解常用颜色，其他厂商的轴要看自己的结构与规格。</p>
+<div class="switch-options">
+<div><i style="--stem:#ab4947" aria-hidden="true"></i><b>红轴 · 轻线性</b><span>一路平顺下压，没有刻意设计的段落。MX2A Red 的电触发力约 45 cN。</span>
+</div>
+<div><i style="--stem:#384352" aria-hidden="true"></i><b>黑轴 · 重线性</b><span>同样平顺，但弹簧更重。MX2A Black 的电触发力约 60 cN，手指需给出更多力。</span>
+</div>
+<div><i style="--stem:#8b6446" aria-hidden="true"></i><b>茶轴 · 轻段落</b><span>途中会摸到一个小阻力峰，越过去时有触觉提示。敲到底和回弹仍会发声。</span>
+</div>
+<div><i style="--stem:#5678b5" aria-hidden="true"></i><b>青轴 · 段落加点击声</b><span>按过明显段落时，点击机构还会发出清晰的咔哒声，声音和手感都容易辨认。</span>
+</div>
+</div>
+<p>弹簧压力、触发距离和键程是三件事。同一只手按红轴与黑轴，力的差别比看键盘报多少 Hz 更容易感觉出来。<a class="cite" href="https://www.cherry.de/en-us/product/mx2a-red">CHERRY · 红轴</a><a class="cite" href="https://www.cherry.de/en-gb/product/mx2a-black">黑轴</a><a class="cite" href="https://www.cherry.de/en-us/product/mx2a-brown">茶轴</a><a class="cite" href="https://www.cherry.de/en-us/product/mx2a-blue">青轴</a>
+</p>
+<h3 id="hall-keys">磁轴怎样知道「按到 1.2 mm」？</h3>
+<p>以 <strong>Wooting × TTC 万磁王 POM</strong> 为例，这款轴采用线性弹簧和约 3.4 mm 行程，POM 是上盖、底壳和轴心所用的工程塑料。推动轴心时，随之移动的磁铁改变 PCB 上<strong>霍尔传感器</strong>感受到的磁场。键盘把校准后的信号换算成按入深度。触发点、复位和双键规则由兼容键盘的固件处理，换另一颗磁轴还要核对磁铁位置、方向、行程与主板支持。<a class="cite" href="https://wooting.io/zh-CN/product/ttc-kom-pom-switch">Wooting × TTC · 万磁王 POM</a><a class="cite" href="https://wooting.io/wooting-80he">Wooting · 80HE 的霍尔检测</a>
+</p>
+<div class="frame-chain"><span>轴心带磁铁移动</span><i aria-hidden="true">→</i><span>霍尔传感器读位移</span><i aria-hidden="true">→</i><span>固件判断键位状态</span><i aria-hidden="true">→</i><span>USB 报告</span>
+</div>
+<p><b>键盘扫描率</b>是主控多久读一次按键，<b>USB 回报率</b>是多久能把最新状态报给电脑。1000 Hz 的名义间隔是 1 ms，8000 Hz 是 0.125 ms。若扫描或判断更慢，高回报率仍可能只是多次发送相同状态。Wooting 80HE 是厂商明确同时标出 8 kHz 扫描和 8 kHz USB 轮询的例子。手指移动、扫描相位、固件处理、游戏所在的帧和屏幕显示仍各占时间。<a class="cite" href="https://library.wooting.io/Wooting-80HE-reviewer-s-guide-f32c5e760fcc4c37b0bf31e0618428c9">Wooting · 80HE 扫描与轮询说明</a>
+</p>
+<h3 id="rt-demo">单键 RT，轻轻回抬再按会发生什么？</h3>
+<p><strong>Rapid Trigger（快速触发，RT）</strong>利用连续键程判断变化方向。首次按下要先过设定触发点。随后从最近的深处回抬足够距离可复位，再从回抬后的浅处压下足够距离可重新触发。普通固定阈值模式则要抬回指定的复位位置。两者都可能最终只向游戏发送「按下」「松开」两种状态。</p>
+<div class="lab flipbook" id="rt-book">
+<div class="lab-top">
+<h4>固定阈值与快速触发的同程对照</h4>
+</div>
+<p class="note">设键程向下为正，首次触发 1.0 mm。固定复位点 0.7 mm，RT 每次反向移动 0.3 mm 即改变状态。这些是教学数值。</p>
+<div class="shots" id="rt-shots">
+<figure class="shot" data-shot="0">
+<picture><source media="(max-width: 560px)" width="394" height="466" srcset="assets/keyboard/rt-01-mobile.png"><img width="680" height="245" alt="" src="assets/keyboard/rt-01.png">
+</picture>
+<figcaption><b>1 / 8</b> 手指放松。两种模式都向电脑报告松开。</figcaption>
+</figure>
+<figure class="shot" data-shot="1" hidden>
+<picture><source media="(max-width: 560px)" width="394" height="466" srcset="assets/keyboard/rt-02-mobile.png"><img width="680" height="245" alt="" src="assets/keyboard/rt-02.png">
+</picture>
+<figcaption><b>2 / 8</b> 按到 0.6 mm，还没越过 1.0 mm 的首次触发点。</figcaption>
+</figure>
+<figure class="shot" data-shot="2" hidden>
+<picture><source media="(max-width: 560px)" width="394" height="466" srcset="assets/keyboard/rt-03-mobile.png"><img width="680" height="245" alt="" src="assets/keyboard/rt-03.png">
+</picture>
+<figcaption><b>3 / 8</b> 按到 1.1 mm，越过首次触发点，两种模式都报告按下。</figcaption>
+</figure>
+<figure class="shot" data-shot="3" hidden>
+<picture><source media="(max-width: 560px)" width="394" height="466" srcset="assets/keyboard/rt-04-mobile.png"><img width="680" height="245" alt="" src="assets/keyboard/rt-04.png">
+</picture>
+<figcaption><b>4 / 8</b> 继续按到 3.0 mm，RT 记住这个较深位置。</figcaption>
+</figure>
+<figure class="shot" data-shot="4" hidden>
+<picture><source media="(max-width: 560px)" width="394" height="466" srcset="assets/keyboard/rt-05-mobile.png"><img width="680" height="245" alt="" src="assets/keyboard/rt-05.png">
+</picture>
+<figcaption><b>5 / 8</b> 从 3.0 回抬至 2.6 mm。回抬 0.4 mm，RT 已复位，固定模式仍按住。</figcaption>
+</figure>
+<figure class="shot" data-shot="5" hidden>
+<picture><source media="(max-width: 560px)" width="394" height="466" srcset="assets/keyboard/rt-06-mobile.png"><img width="680" height="245" alt="" src="assets/keyboard/rt-06.png">
+</picture>
+<figcaption><b>6 / 8</b> 再往下 0.1 mm，来到 2.7 mm。还没达到 RT 的 0.3 mm 重新触发量。</figcaption>
+</figure>
+<figure class="shot" data-shot="6" hidden>
+<picture><source media="(max-width: 560px)" width="394" height="466" srcset="assets/keyboard/rt-07-mobile.png"><img width="680" height="245" alt="" src="assets/keyboard/rt-07.png">
+</picture>
+<figcaption><b>7 / 8</b> 重新按到 3.0 mm。相对最近浅点已压下 0.4 mm，RT 送出新的按下。</figcaption>
+</figure>
+<figure class="shot" data-shot="7" hidden>
+<picture><source media="(max-width: 560px)" width="394" height="466" srcset="assets/keyboard/rt-08-mobile.png"><img width="680" height="245" alt="" src="assets/keyboard/rt-08.png">
+</picture>
+<figcaption><b>8 / 8</b> 回到顶部，两种模式都松开，下一次将从首次触发点开始。</figcaption>
+</figure>
+</div>
+<div class="flip-actions">
+<div class="controls" role="group" aria-label="固定阈值与快速触发的同程对照" aria-controls="rt-shots"><button type="button" data-play>播放动图</button><button type="button" data-back>上一步</button><button type="button" data-next>下一步</button>
+</div><a class="gif-save" href="assets/keyboard/rt.gif" download="rt-keyboard.gif">保存 GIF 动图</a>
+</div>
+<p class="sr-only" aria-live="polite" data-step-announce>
+</p>
+<details class="fold">
+<summary>查看完整的逐步对照表</summary>
+<div class="inside">
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th scope="col">步</th><th scope="col">键程</th><th scope="col">固定模式</th><th scope="col">RT</th>
+</tr>
+</thead>
+<tbody>
+<tr><th scope="row">1</th><td>0.0 mm</td><td>松开</td><td>松开</td>
+</tr>
+<tr><th scope="row">2</th><td>0.6 mm</td><td>松开</td><td>松开</td>
+</tr>
+<tr><th scope="row">3</th><td>1.1 mm</td><td>按下</td><td>按下</td>
+</tr>
+<tr><th scope="row">4</th><td>3.0 mm</td><td>按下</td><td>按下</td>
+</tr>
+<tr><th scope="row">5</th><td>2.6 mm</td><td>按下</td><td>松开</td>
+</tr>
+<tr><th scope="row">6</th><td>2.7 mm</td><td>按下</td><td>松开</td>
+</tr>
+<tr><th scope="row">7</th><td>3.0 mm</td><td>按下</td><td>按下</td>
+</tr>
+<tr><th scope="row">8</th><td>0.0 mm</td><td>松开</td><td>松开</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</details>
+</div>
+<p>看动图第 5 和第 7 步。手指从 3.0 mm 抬到 2.6 mm，已经抬了 0.4 mm。按图中的 RT 设置，电脑收到一次松开，固定复位点仍然很远。再按到 3.0 mm，RT 又能送出一次按下。RT 灵敏度设置得越小，越细微的移动就可能改变状态，包括手指不经意的抖动。<a class="cite" href="https://wooting.io/zh-CN/post/what-is-wootings-rapid-trigger-for-analog-keyboards">Wooting · RT 的首次触发和动态复位</a>
+</p>
+<h3 id="rs-demo">两个方向键一起按，RS 和 SOCD 会报告哪个？</h3>
+<p><strong>RS（Rappy Snappy）</strong>比较两颗关联键的模拟深度，在两键已触发、深度不同的情况下优先报告较深的一颗。<strong>SOCD</strong> 全称是 Simultaneous Opposing Cardinal Directions，指左与右、上与下这类相反方向同时有效。<strong>SOCD 清理</strong>处理这个冲突，可以选择回到中立、后按优先，也有先按优先等规则。Wooting 把能选这些规则的功能叫 <b>Snappy Tappy</b>。关闭键盘端清理时，可以同时上报两个键，再由游戏解释。</p>
+<div class="lab flipbook" id="rs-book">
+<div class="lab-top">
+<h4>同一组 A / D 动作，四种上报结果</h4>
+</div>
+<p class="note">设每键 1.0 mm 算按下，先 A 后 D。改变两指深浅时，看右边哪条规则改变输出。</p>
+<div class="shots" id="rs-shots">
+<figure class="shot" data-shot="0">
+<picture><source media="(max-width: 560px)" width="394" height="466" srcset="assets/keyboard/rs-01-mobile.png"><img width="680" height="245" alt="" src="assets/keyboard/rs-01.png">
+</picture>
+<figcaption><b>1 / 7</b> 双手指都未按键，所有规则均无方向输出。</figcaption>
+</figure>
+<figure class="shot" data-shot="1" hidden>
+<picture><source media="(max-width: 560px)" width="394" height="466" srcset="assets/keyboard/rs-02-mobile.png"><img width="680" height="245" alt="" src="assets/keyboard/rs-02.png">
+</picture>
+<figcaption><b>2 / 7</b> 先将 A 按到 2.4 mm，所有规则均报告 A。</figcaption>
+</figure>
+<figure class="shot" data-shot="2" hidden>
+<picture><source media="(max-width: 560px)" width="394" height="466" srcset="assets/keyboard/rs-03-mobile.png"><img width="680" height="245" alt="" src="assets/keyboard/rs-03.png">
+</picture>
+<figcaption><b>3 / 7</b> A 保持 2.4 mm，再把 D 按到 1.4 mm。RS 选较深的 A，后按优先选 D，中立规则无输出。</figcaption>
+</figure>
+<figure class="shot" data-shot="3" hidden>
+<picture><source media="(max-width: 560px)" width="394" height="466" srcset="assets/keyboard/rs-04-mobile.png"><img width="680" height="245" alt="" src="assets/keyboard/rs-04.png">
+</picture>
+<figcaption><b>4 / 7</b> A 和 D 仍按着。D 压到 2.8 mm，比 A 更深，RS 也改报 D。</figcaption>
+</figure>
+<figure class="shot" data-shot="4" hidden>
+<picture><source media="(max-width: 560px)" width="394" height="466" srcset="assets/keyboard/rs-05-mobile.png"><img width="680" height="245" alt="" src="assets/keyboard/rs-05.png">
+</picture>
+<figcaption><b>5 / 7</b> 不松开两键，把 A 压深、D 回抬。RS 改回 A，最后按入的仍是 D。</figcaption>
+</figure>
+<figure class="shot" data-shot="5" hidden>
+<picture><source media="(max-width: 560px)" width="394" height="466" srcset="assets/keyboard/rs-06-mobile.png"><img width="680" height="245" alt="" src="assets/keyboard/rs-06.png">
+</picture>
+<figcaption><b>6 / 7</b> 松开 D，A 仍在 2.7 mm。各规则都恢复报告 A。</figcaption>
+</figure>
+<figure class="shot" data-shot="6" hidden>
+<picture><source media="(max-width: 560px)" width="394" height="466" srcset="assets/keyboard/rs-07-mobile.png"><img width="680" height="245" alt="" src="assets/keyboard/rs-07.png">
+</picture>
+<figcaption><b>7 / 7</b> 松开 A，键盘不再上报任何方向。</figcaption>
+</figure>
+</div>
+<div class="flip-actions">
+<div class="controls" role="group" aria-label="同一组 A / D 动作，四种上报结果" aria-controls="rs-shots"><button type="button" data-play>播放动图</button><button type="button" data-back>上一步</button><button type="button" data-next>下一步</button>
+</div><a class="gif-save" href="assets/keyboard/rs.gif" download="rs-keyboard.gif">保存 GIF 动图</a>
+</div>
+<p class="sr-only" aria-live="polite" data-step-announce>
+</p>
+<details class="fold">
+<summary>查看完整的逐步对照表</summary>
+<div class="inside">
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th scope="col">步</th><th scope="col">A / D 键程（mm）</th><th scope="col">直接上报</th><th scope="col">RS</th><th scope="col">后按优先</th><th scope="col">中立</th>
+</tr>
+</thead>
+<tbody>
+<tr><th scope="row">1</th><td>0.0 / 0.0</td><td>无</td><td>无</td><td>无</td><td>无</td>
+</tr>
+<tr><th scope="row">2</th><td>2.4 / 0.0</td><td>A</td><td>A</td><td>A</td><td>A</td>
+</tr>
+<tr><th scope="row">3</th><td>2.4 / 1.4</td><td>A + D</td><td>A</td><td>D</td><td>无</td>
+</tr>
+<tr><th scope="row">4</th><td>2.2 / 2.8</td><td>A + D</td><td>D</td><td>D</td><td>无</td>
+</tr>
+<tr><th scope="row">5</th><td>2.7 / 1.3</td><td>A + D</td><td>A</td><td>D</td><td>无</td>
+</tr>
+<tr><th scope="row">6</th><td>2.7 / 0.0</td><td>A</td><td>A</td><td>A</td><td>A</td>
+</tr>
+<tr><th scope="row">7</th><td>0.0 / 0.0</td><td>无</td><td>无</td><td>无</td><td>无</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</details>
+</div>
+<p>第 3 步最能分清楚。A 保持在 2.4 mm，后按的 D 达到 1.4 mm，两键均已越过示例的 1.0 mm 初始触发点。RS 报较深的 A，后按优先报 D，中立规则两个都不报。继续把 D 压得比 A 更深，RS 才改判 D。这里演示键盘发给主机的结果，人物在游戏里何时停步还取决于游戏的移动规则。图中避开两键同深或同时触底的边界，不同固件对这些情形有自己的定义。<a class="cite" href="https://wooting.io/post/rappy-snappy-tappy">Wooting · Rappy Snappy 与各项 SOCD 规则</a>
+</p>
+<p>同样的硬件功能在不同赛事和游戏里的使用规则可能不同。例如 Valve 在《CS2》官方服务器的公告中要求关闭会自动处理反向移动的输入功能，并说明检测到相关自动化可能会将玩家移出比赛。<a class="cite" href="https://store.steampowered.com/news/posts/?appids=730&amp;enddate=1724364740&amp;feed=steam_community_announcements">Valve · Side-stepping Skill</a>
+</p>
+<h3 id="keycaps">同一颗轴，换 ABS、PBT 或金属键帽会变什么？</h3>
+<p>键帽是手指碰到、也能拔下来的那只小帽子。拿常用的 W 键和旁边不常按的键对着光看。如果擦干净后 W 的中心仍更亮，往往是原有的细纹被磨平了。键面变亮和字迹变淡可以分开观察。</p>
+<figure class="per-fig cap-figure">
+<figcaption>放大键帽顶壁，看一笔字符藏在哪里</figcaption>
+<div class="cap-sections">
+<div><span aria-hidden="true" class="cap-cut cap-double"><i></i></span><b>ABS 双色注塑示例</b><small>深色塑料构成字的一笔，从键面向帽体内延伸。</small>
+</div>
+<div><span aria-hidden="true" class="cap-cut cap-dye"><i></i></span><b>PBT 热升华示例</b><small>染料从表面渗入塑料浅层，图中的深色逐渐变淡。</small>
+</div>
+<div><span aria-hidden="true" class="cap-cut cap-metal"></span><b>无刻字铝合金示例</b><small>斜线代表切开的金属壁。按下时，这枚键帽随轴心一起运动。</small>
+</div>
+</div>
+<p class="note">剖面只画结构，深度未按比例。ABS 和 PBT 都能做双色键帽。字能否透光，还取决于做字的材料是否透光。<a class="cite" href="https://www.keychron.com/blogs/news/answer-to-the-confusions-about-our-double-shot-keycaps">Keychron · 双色注塑</a><a class="cite" href="https://intercom.help/omnitype/en/articles/5121555-keycap-legend-types">Omnitype · 字符工艺</a>
+</p>
+</figure>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th scope="col">键帽材料</th><th scope="col">手指能察觉的差别</th>
+</tr>
+</thead>
+<tbody>
+<tr><th scope="row">ABS<br>丙烯腈–丁二烯–苯乙烯</th><td>常见塑料，容易做出鲜明配色和清晰的二色成型字符。高频摩擦的 WASD 可能更早出现表面变亮、变滑，俗称「打油」。优质厚壁 ABS 也有稳定的手感。</td>
+</tr>
+<tr><th scope="row">PBT<br>聚对苯二甲酸丁二醇酯</th><td>通常较耐磨，许多 PBT 键帽保留哑光或细颗粒触感。表面纹理和壁厚随模具变化。热升华、二色成型描述字符工艺，PBT、ABS 描述材料。</td>
+</tr>
+<tr><th scope="row">金属键帽<br>例如铝合金</th><td>室温相同，铝往往更快带走手指的热，刚摸上去会更凉。质量和敲击音也会改变。Keychron 有一枚 CNC 铝合金个性键帽约 4.8 g。装在轻弹簧或大键上，要看轴能否顺畅回弹、卫星轴与键帽高度是否合适。</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>键帽改变手指碰到的表面、形状和运动质量。比较材料时固定同一颗轴、相近的键帽高度和壁厚，分别听触底、回弹声。单换键帽通常不会改变固件里设定的 RT 距离或 USB 回报率。<a class="cite" href="https://www.corsair.com/us/en/explorer/gamer/keyboards/abs-vs-pbt-keycaps/">美商海盗船 · ABS 与 PBT</a><a class="cite" href="https://www.keychron.com/collections/metal-artisan-keycaps/products/hammer-aluminum-alloy-artisan-keycap">Keychron · 铝合金键帽的材料与重量</a>
+</p>
+</section>

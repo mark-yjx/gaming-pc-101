@@ -1,0 +1,77 @@
+<section class="chapter" id="power" data-nav="电源与电源计划" aria-labelledby="power-title">
+<header class="chap-head"><span class="chapno" aria-hidden="true">@@NUMBER@@</span>
+<h2 class="title" id="power-title">电从哪里来，电源计划又在调什么</h2>
+</header>
+<p class="lead">同一台游戏本、同一个存档，拔掉充电器后风扇安静了，帧率也下来了。芯片还在原处，变化的是整机此刻愿意供多少电、散多少热，以及让处理器多积极地加速。</p>
+<nav class="topic-links" aria-label="电源章节内导航"><a href="#psu">电源额定功率</a><a href="#efficiency">80 PLUS 效率</a><a href="#power-connectors">显卡供电接头</a><a href="#power-plans">Windows 电源计划</a></nav>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th scope="col">说的哪种「电源」</th><th scope="col">它能决定什么</th>
+</tr>
+</thead>
+<tbody>
+  <tr><th scope="row">台式机电源 / 笔记本适配器</th><td>这是实体供电设备。额定 1000 W 的台式机电源表示其设计供电能力，电脑的实际功耗随负载变化。</td>
+</tr>
+  <tr><th scope="row">Windows 电源计划</th><td>控制面板里的策略集合，能包含处理器电源管理、空闲多久休眠等。传统计划常见「平衡」，部分设备还提供「高性能」。</td>
+</tr>
+  <tr><th scope="row">Windows 11 电源模式</th><td>在当前配置允许的范围内，表达偏好省电、平衡还是更快响应。部分设备可分别设置接电和使用电池时的模式。</td>
+</tr>
+  <tr><th scope="row">厂商的安静 / 性能模式</th><td>游戏本厂商还可能控制风扇曲线、CPU 和 GPU 的功率预算，并与 Windows 模式联动。名称和可用档位随机型变化。</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>CPU 和 GPU 会随负载动态改变频率。接电能让很多游戏本获得较宽松的功率预算。长时间游戏时，散热能力也会限制能持续维持的时钟。「平衡」在有负载时也可以自动加速。如果游戏已经达到限帧值，或者瓶颈在别处，更激进的模式可能只带来更大的风扇声。<a class="cite" href="https://learn.microsoft.com/en-us/windows/win32/power/power-policy-settings">微软 · 电源计划的策略</a><a class="cite" href="https://www.asus.com/support/faq/1043747/">华硕 · 游戏本运行模式示例</a>
+</p>
+<h3 id="psu">一个 1000 W 电源插在墙上，会一直用 1000 W 吗？</h3>
+<p>机箱里的<strong>电源（PSU）</strong>把墙插的交流电变成主板、显卡和硬盘所用的直流电。盒子上的 1000 W 表示额定输出能力。进游戏后显卡开始工作，主机会取更多电。回到桌面后，所需输出又会降下来。墙上电表读到的是<strong>输入功率</strong>，比实际送给零件的功率多一点，差额主要变成热。</p>
+<figure class="power-flow">
+<figcaption>假设一台 1000 W 电源正在半载，转换效率恰好为 92%</figcaption>
+<div class="frame-chain"><span>墙插输入 <b>约 543.5 W</b></span><i aria-hidden="true">→</i><span>零件得到 <b>500 W</b></span><i>＋</i><span>转换损耗 <b>约 43.5 W</b></span>
+</div>
+<p class="note">500 ÷ 0.92 ≈ 543.5。电源额定功率、墙上读数和显卡功耗分别在三个地方测。</p>
+</figure>
+<h4 id="efficiency">80 PLUS 白牌到 Ruby，比较的是什么？</h4>
+<p>80 PLUS 在规定的输入电压、负载点等条件下测试电源转换效率。下面固定用<strong>230 V EU、机内非冗余电源、50% 额定负载</strong>这一栏比较，包含桌面电源。按其他负载点或 115 V 查表时，门槛会不同。</p>
+<ol class="efficiency-grid" aria-label="从白牌到红宝石，半载最低效率">
+<li style="--metal:#f4f4ef"><b>白牌</b><small>Standard</small><strong>85%</strong>
+</li>
+<li style="--metal:#bd855a"><b>铜牌</b><small>Bronze</small><strong>88%</strong>
+</li>
+<li style="--metal:#bac5ce"><b>银牌</b><small>Silver</small><strong>90%</strong>
+</li>
+<li style="--metal:#dcba64"><b>金牌</b><small>Gold</small><strong>92%</strong>
+</li>
+<li style="--metal:#c1d7d3"><b>白金牌</b><small>Platinum</small><strong>94%</strong>
+</li>
+<li style="--metal:#8291a9"><b>钛金牌</b><small>Titanium</small><strong>95%</strong>
+</li>
+<li style="--metal:#ad4061"><b>红宝石</b><small>Ruby</small><strong>96%</strong>
+</li>
+</ol>
+<p>Ruby 在这套标准下还要求 5% 负载达到 85%、满载达到 92%。要判断电源能否应付显卡瞬间拉高功耗、输出电压是否平稳、保护是否齐全，还要看供电规范和对应测试，这些问题各有各的指标。<a class="cite" href="https://www.clearesult.com/80plus/80plus-psu-ratings-explained">80 PLUS · 各负载点完整效率表</a><a class="cite" href="https://www.clearesult.com/80plus/certified-psus/ruby">80 PLUS · Ruby 适用范围</a>
+</p>
+<h4 id="power-connectors">从电源到 RTX 5090，认清 8-pin 和两代 16-pin</h4>
+<p><strong>ATX 3.0 / 3.1</strong> 是 PC 电源设计规范的版本。显卡的耗电会在很短时间内跃升，ATX 3.x 为这类瞬时负载给出了响应要求。3.0 时代的高功率显卡接头叫 <strong>12VHPWR</strong>。3.1 对应的新接口称 <strong>12V-2×6（12V-2x6）</strong>，接头外观看起来很像。新设计调整设备端插座的触点长度，让传电触点先充分接合，较短的检测触点随后接通。</p>
+<figure class="plug-figure">
+<figcaption>看显卡端的触点数量</figcaption>
+<div class="connectors">
+<div><span class="plug-body" aria-hidden="true"><span class="plug-grid eight"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></span><b>PCIe 8-pin</b><small>常见 6+2 组合 · 每个按 150 W 计</small>
+</div>
+<div><span class="plug-body" aria-hidden="true"><span class="plug-signals"><i></i><i></i><i></i><i></i></span><span class="plug-grid twelve"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></span><b>12VHPWR / 12V-2×6</b><small>12 个大触点 + 4 个小信号触点</small>
+</div>
+</div>
+<p class="note">仅示意数量。CPU 用的 EPS 4+4 也有八个位置，键位和接线用途不同，应认线上的 CPU / PCIe 标识。</p>
+</figure>
+<p>主板上的 PCIe x16 插槽通常最多可向插卡提供 75 W。高功耗显卡还从独立线缆取电，16-pin 接口按实现和线缆能力最高支持 600 W。<strong>RTX 5090 Founders Edition</strong> 的显卡总功耗规格是 <b>575 W</b>，NVIDIA 为参考整机列出 <b>1000 W</b> 的电源要求。规格表给出一根兼容的 600 W 原生线，或随卡转接器配四根 PCIe 8-pin 线。确认电源和显卡手册支持所选接法，用匹配该电源型号的模组线，把插头完整插稳、锁扣扣合。<a class="cite" href="https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/">NVIDIA · 5090 整卡与系统供电</a><a class="cite" href="https://knowledge.seasonic.com/article/79-comparison-atx-3-0-vs-atx-3-1-standards">海韵 · ATX 3.0 与 3.1</a><a class="cite" href="https://www.corsair.com/us/bp/explorer/diy-builder/power-supply-units/atx-30-vs-atx-31-whats-the-difference/">美商海盗船 · 两代 16-pin 接头</a>
+</p>
+<p>同一张显卡有两条可以沿着实物找的通路。底边的金手指走 <a href="#pcie">PCIe 数据总线</a>，上边或侧面的供电线从电源取电。前者常用 GB/s 表示带宽，后者用 W 表示能供多少功率。</p>
+<h3 id="power-plans">在 Windows 11 上比较两种电源模式</h3>
+<ol class="steps">
+  <li>笔记本先接上与机型匹配的适配器，保持厂商散热档位一致。按 <kbd>Win</kbd> + <kbd>I</kbd>，打开 <span class="path">系统 → 电源和电池 → 电源模式</span>。台式机可能只显示「电源」。</li>
+  <li>记下原来的模式。在同一地图、同一视角先用「平衡」跑一段，再用「最佳性能」重复。画质、帧率上限和后台程序都保持一致，同时留意帧时间和风扇声。</li>
+  <li>比较完可改回原来的模式。如果列表不可选，去 <span class="path">控制面板 → 系统和安全 → 电源选项</span> 查看当前计划。自定义计划可能限制新界面的模式选项，微软给出的处理办法是切回「平衡」。<a class="cite" href="https://support.microsoft.com/zh-cn/windows/experience/change-the-power-mode-for-your-windows-pc">微软 · 更改电源模式</a>
+</li>
+</ol>
+</section>

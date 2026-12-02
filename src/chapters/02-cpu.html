@@ -1,0 +1,306 @@
+<section class="chapter" id="cpu" data-nav="CPU、缓存与 X3D" aria-labelledby="cpu-title">
+<header class="chap-head"><span class="chapno" aria-hidden="true">@@NUMBER@@</span>
+<h2 class="title" id="cpu-title">CPU 怎样算完一帧</h2>
+</header>
+<p class="lead">游戏问「这一跳够得着木箱吗」，CPU 实际执行的是一串很小的指令。取出速度，算出新坐标，比较两个数，再根据结果继续。一个核心可以独立执行这样的指令流。</p>
+<nav class="topic-links" aria-label="CPU 章节内导航"><a href="#pipeline">指令流水线</a><a href="#branch-prediction">分支预测</a><a href="#ipc">IPC 与架构</a><a href="#intel-hybrid">大小核</a><a href="#x3d">9700X 与 9800X3D</a><a href="#multi-ccd">双 CCD</a><a href="#fabric">Ring 与 IF</a><a href="#hedt">工作站与服务器</a></nav>
+<p>核心先取指令、译码，再执行。当前要算的几个数放在核心里的<strong>寄存器</strong>中。时钟给运算定节奏，<strong>1 GHz</strong> 是每秒十亿个时钟周期。一个周期能完成多少工作，取决于芯片设计、指令之间的依赖，以及数据有没有及时到。<a class="cite" href="https://www.arm.com/glossary/cpu">Arm · CPU 的工作方式</a>
+</p>
+<h3 id="pipeline">流水线怎样让一个核心同时忙好几条指令？</h3>
+<p>角色在空中时，游戏要更新横坐标、更新高度、扣除技能冷却、推进动画。假设这四次更新各用一条简单指令，操作数已在寄存器里，谁也不用等另一条的结果。把每条指令走过的路简化为四步。</p>
+<ol class="pipe-stages">
+<li><b>取指</b><span>从指令地址取回机器码。</span>
+</li>
+<li><b>译码</b><span>认出要做的运算和要用的寄存器。</span>
+</li>
+<li><b>执行</b><span>运算单元算出结果。</span>
+</li>
+<li><b>退休</b><span>也叫提交。轮到这条正确指令时，正式确认它的结果。</span>
+</li>
+</ol>
+<div class="lab cpu-pipe-lab" id="pipeline-lab">
+<div class="lab-top">
+<h4>横着看一条指令，竖着看一个时钟周期</h4>
+</div>
+<table class="pipe-grid">
+<caption class="sr-only">四条独立指令在七个时钟周期内经过取指、译码、执行和退休。</caption>
+<thead>
+<tr><th scope="col">指令 / 拍</th><th scope="col" data-cycle="1">1</th><th scope="col" data-cycle="2">2</th><th scope="col" data-cycle="3" class="now">3</th><th scope="col" data-cycle="4">4</th><th scope="col" data-cycle="5">5</th><th scope="col" data-cycle="6">6</th><th scope="col" data-cycle="7">7</th>
+</tr>
+</thead>
+<tbody>
+<tr><th scope="row">更新横坐标</th><td data-cycle="1"><span aria-hidden="true" title="取指" class="pipe-cell pc-f">取</span><span class="sr-only">取指</span></td><td data-cycle="2"><span aria-hidden="true" title="译码" class="pipe-cell pc-d">译</span><span class="sr-only">译码</span></td><td data-cycle="3" class="now"><span aria-hidden="true" title="执行" class="pipe-cell pc-x">执</span><span class="sr-only">执行</span></td><td data-cycle="4"><span aria-hidden="true" title="退休" class="pipe-cell pc-r">退</span><span class="sr-only">退休</span></td><td data-cycle="5"><span aria-hidden="true" class="pipe-empty">·</span><span class="sr-only">无</span></td><td data-cycle="6"><span aria-hidden="true" class="pipe-empty">·</span><span class="sr-only">无</span></td><td data-cycle="7"><span aria-hidden="true" class="pipe-empty">·</span><span class="sr-only">无</span></td>
+</tr>
+<tr><th scope="row">更新高度</th><td data-cycle="1"><span aria-hidden="true" class="pipe-empty">·</span><span class="sr-only">无</span></td><td data-cycle="2"><span aria-hidden="true" title="取指" class="pipe-cell pc-f">取</span><span class="sr-only">取指</span></td><td data-cycle="3" class="now"><span aria-hidden="true" title="译码" class="pipe-cell pc-d">译</span><span class="sr-only">译码</span></td><td data-cycle="4"><span aria-hidden="true" title="执行" class="pipe-cell pc-x">执</span><span class="sr-only">执行</span></td><td data-cycle="5"><span aria-hidden="true" title="退休" class="pipe-cell pc-r">退</span><span class="sr-only">退休</span></td><td data-cycle="6"><span aria-hidden="true" class="pipe-empty">·</span><span class="sr-only">无</span></td><td data-cycle="7"><span aria-hidden="true" class="pipe-empty">·</span><span class="sr-only">无</span></td>
+</tr>
+<tr><th scope="row">扣除冷却</th><td data-cycle="1"><span aria-hidden="true" class="pipe-empty">·</span><span class="sr-only">无</span></td><td data-cycle="2"><span aria-hidden="true" class="pipe-empty">·</span><span class="sr-only">无</span></td><td data-cycle="3" class="now"><span aria-hidden="true" title="取指" class="pipe-cell pc-f">取</span><span class="sr-only">取指</span></td><td data-cycle="4"><span aria-hidden="true" title="译码" class="pipe-cell pc-d">译</span><span class="sr-only">译码</span></td><td data-cycle="5"><span aria-hidden="true" title="执行" class="pipe-cell pc-x">执</span><span class="sr-only">执行</span></td><td data-cycle="6"><span aria-hidden="true" title="退休" class="pipe-cell pc-r">退</span><span class="sr-only">退休</span></td><td data-cycle="7"><span aria-hidden="true" class="pipe-empty">·</span><span class="sr-only">无</span></td>
+</tr>
+<tr><th scope="row">推进动画</th><td data-cycle="1"><span aria-hidden="true" class="pipe-empty">·</span><span class="sr-only">无</span></td><td data-cycle="2"><span aria-hidden="true" class="pipe-empty">·</span><span class="sr-only">无</span></td><td data-cycle="3" class="now"><span aria-hidden="true" class="pipe-empty">·</span><span class="sr-only">无</span></td><td data-cycle="4"><span aria-hidden="true" title="取指" class="pipe-cell pc-f">取</span><span class="sr-only">取指</span></td><td data-cycle="5"><span aria-hidden="true" title="译码" class="pipe-cell pc-d">译</span><span class="sr-only">译码</span></td><td data-cycle="6"><span aria-hidden="true" title="执行" class="pipe-cell pc-x">执</span><span class="sr-only">执行</span></td><td data-cycle="7"><span aria-hidden="true" title="退休" class="pipe-cell pc-r">退</span><span class="sr-only">退休</span></td>
+</tr>
+</tbody>
+</table>
+<p class="pipe-legend">取＝取指 · 译＝译码 · 执＝执行 · 退＝退休 · 小点表示这一拍该行没有工作。</p>
+<div class="controls pipe-scrub"><label for="pipe-clock">选择时钟周期</label><input id="pipe-clock" type="range" min="1" max="7" step="1" value="3" aria-controls="pipe-readout"><output for="pipe-clock" id="pipe-number">第 3 拍</output>
+</div>
+<p class="result" id="pipe-readout" aria-live="polite">第 3 拍，横坐标正在执行，高度正在译码，冷却正在取指。还没有指令退休。</p>
+<p class="note">每级各用一拍，每拍取一条。若等上一条四步全做完才开始下一条，四条共用 16 拍。把阶段重叠后，第一条仍走 4 拍，四条共用 7 拍。从第 4 拍起，可以连续每拍完成一条。这体现了一条指令走完全程的<strong>延迟</strong>和整批指令完成得多密的<strong>吞吐量</strong>。现代桌面核心的实际级数、宽度和每条指令耗时会变化。把阶段切短有机会提高时钟频率，也会改变有多少指令在途中，以及等待和重定向的代价。<a class="cite" href="https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/c15/c15s1/">MIT · 流水线的延迟与吞吐量</a>
+</p>
+</div>
+
+<h3 id="branch-prediction">角色这一步会落地吗？分支预测猜的是下一段代码</h3>
+<p>假设游戏把「碰到地面就把向下速度清零，否则更新下落动画」编译成一次条件跳转。取指单元很快就走到了岔口，此时前面的碰撞检查可能仍在算。<strong>分支预测器</strong>利用这条跳转和近期其他跳转的历史，估计会走哪条路、接下来该从哪个地址取指。沿预测路径先做一部分，叫<strong>推测执行</strong>。</p>
+<div class="lab cpu-branch-lab" id="branch-lab">
+<div class="lab-top">
+<h4>实际都已落地，切换 CPU 事先的猜法</h4>
+</div>
+<div class="controls" role="group" aria-label="选择预测的路径" aria-controls="branch-output"><button type="button" data-branch="hit" aria-pressed="true">预测落地 · 猜中</button><button type="button" data-branch="miss" aria-pressed="false">预测腾空 · 猜错</button>
+</div>
+<div id="branch-output" aria-live="polite" aria-atomic="true">
+<div class="branch-case" data-branch-view="hit">
+<h5>猜中后，第 5 拍提交落地动作</h5>
+<table class="pipe-grid">
+<caption class="sr-only">猜中后，第 5 拍提交落地动作</caption>
+<thead>
+<tr><th scope="col">指令 / 拍</th><th scope="col" data-cycle="1">1</th><th scope="col" data-cycle="2">2</th><th scope="col" data-cycle="3">3</th><th scope="col" data-cycle="4">4</th><th scope="col" data-cycle="5">5</th><th scope="col" data-cycle="6">6</th><th scope="col" data-cycle="7">7</th>
+</tr>
+</thead>
+<tbody>
+<tr><th scope="row">判断落地</th><td data-cycle="1"><span aria-hidden="true" title="取指" class="pipe-cell pc-f">取</span><span class="sr-only">取指</span></td><td data-cycle="2"><span aria-hidden="true" title="译码" class="pipe-cell pc-d">译</span><span class="sr-only">译码</span></td><td data-cycle="3"><span aria-hidden="true" title="判明已落地" class="pipe-cell pc-b">判</span><span class="sr-only">判明已落地</span></td><td data-cycle="4"><span aria-hidden="true" title="退休" class="pipe-cell pc-r">退</span><span class="sr-only">退休</span></td><td data-cycle="5"><span aria-hidden="true" class="pipe-empty">·</span><span class="sr-only">无</span></td><td data-cycle="6"><span aria-hidden="true" class="pipe-empty">·</span><span class="sr-only">无</span></td><td data-cycle="7"><span aria-hidden="true" class="pipe-empty">·</span><span class="sr-only">无</span></td>
+</tr>
+<tr><th scope="row">落地 · 速度清零</th><td data-cycle="1"><span aria-hidden="true" class="pipe-empty">·</span><span class="sr-only">无</span></td><td data-cycle="2"><span aria-hidden="true" title="取指" class="pipe-cell pc-f">取</span><span class="sr-only">取指</span></td><td data-cycle="3"><span aria-hidden="true" title="译码" class="pipe-cell pc-d">译</span><span class="sr-only">译码</span></td><td data-cycle="4"><span aria-hidden="true" title="执行" class="pipe-cell pc-x">执</span><span class="sr-only">执行</span></td><td data-cycle="5"><span aria-hidden="true" title="退休" class="pipe-cell pc-r">退</span><span class="sr-only">退休</span></td><td data-cycle="6"><span aria-hidden="true" class="pipe-empty">·</span><span class="sr-only">无</span></td><td data-cycle="7"><span aria-hidden="true" class="pipe-empty">·</span><span class="sr-only">无</span></td>
+</tr>
+</tbody>
+</table>
+<p class="result">第 2 拍已从落地路径取指。第 3 拍末确认猜中，后面接着执行，第 5 拍「速度清零」退休。</p>
+</div>
+<div class="branch-case" data-branch-view="miss">
+<h5>猜错后，第 7 拍提交同一个落地动作</h5>
+<table class="pipe-grid">
+<caption class="sr-only">猜错后，第 7 拍提交同一个落地动作</caption>
+<thead>
+<tr><th scope="col">指令 / 拍</th><th scope="col" data-cycle="1">1</th><th scope="col" data-cycle="2">2</th><th scope="col" data-cycle="3">3</th><th scope="col" data-cycle="4">4</th><th scope="col" data-cycle="5">5</th><th scope="col" data-cycle="6">6</th><th scope="col" data-cycle="7">7</th>
+</tr>
+</thead>
+<tbody>
+<tr><th scope="row">判断落地</th><td data-cycle="1"><span aria-hidden="true" title="取指" class="pipe-cell pc-f">取</span><span class="sr-only">取指</span></td><td data-cycle="2"><span aria-hidden="true" title="译码" class="pipe-cell pc-d">译</span><span class="sr-only">译码</span></td><td data-cycle="3"><span aria-hidden="true" title="判明已落地" class="pipe-cell pc-b">判</span><span class="sr-only">判明已落地</span></td><td data-cycle="4"><span aria-hidden="true" title="退休" class="pipe-cell pc-r">退</span><span class="sr-only">退休</span></td><td data-cycle="5"><span aria-hidden="true" class="pipe-empty">·</span><span class="sr-only">无</span></td><td data-cycle="6"><span aria-hidden="true" class="pipe-empty">·</span><span class="sr-only">无</span></td><td data-cycle="7"><span aria-hidden="true" class="pipe-empty">·</span><span class="sr-only">无</span></td>
+</tr>
+<tr><th scope="row">腾空 · 改动画</th><td data-cycle="1"><span aria-hidden="true" class="pipe-empty">·</span><span class="sr-only">无</span></td><td data-cycle="2"><span aria-hidden="true" title="取指" class="pipe-cell pc-f">取</span><span class="sr-only">取指</span></td><td data-cycle="3"><span aria-hidden="true" title="本拍译码，末尾撤销" class="pipe-cell pc-z">撤</span><span class="sr-only">本拍译码，末尾撤销</span></td><td data-cycle="4"><span aria-hidden="true" class="pipe-empty">·</span><span class="sr-only">无</span></td><td data-cycle="5"><span aria-hidden="true" class="pipe-empty">·</span><span class="sr-only">无</span></td><td data-cycle="6"><span aria-hidden="true" class="pipe-empty">·</span><span class="sr-only">无</span></td><td data-cycle="7"><span aria-hidden="true" class="pipe-empty">·</span><span class="sr-only">无</span></td>
+</tr>
+<tr><th scope="row">落地 · 速度清零</th><td data-cycle="1"><span aria-hidden="true" class="pipe-empty">·</span><span class="sr-only">无</span></td><td data-cycle="2"><span aria-hidden="true" class="pipe-empty">·</span><span class="sr-only">无</span></td><td data-cycle="3"><span aria-hidden="true" class="pipe-empty">·</span><span class="sr-only">无</span></td><td data-cycle="4"><span aria-hidden="true" title="取指" class="pipe-cell pc-f">取</span><span class="sr-only">取指</span></td><td data-cycle="5"><span aria-hidden="true" title="译码" class="pipe-cell pc-d">译</span><span class="sr-only">译码</span></td><td data-cycle="6"><span aria-hidden="true" title="执行" class="pipe-cell pc-x">执</span><span class="sr-only">执行</span></td><td data-cycle="7"><span aria-hidden="true" title="退休" class="pipe-cell pc-r">退</span><span class="sr-only">退休</span></td>
+</tr>
+</tbody>
+</table>
+<p class="result">第 2 拍取到了腾空路径。第 3 拍末发现实际已落地，撤销错路指令。第 4 拍才能从落地路径重新取指，「速度清零」推迟到第 7 拍退休。</p>
+</div>
+<p class="pipe-legend">判＝在执行阶段判明分支结果 · 撤＝这一拍末撤销错路工作。其余符号与上图相同。</p>
+</div>
+<p class="note">沿用上面的四级模型，假设第 3 拍末判明碰撞，只画一条错路指令。猜错会丢弃分支之后走错路的工作，已确认的旧指令仍然有效。两种情况最后都把向下速度置零。真实 CPU 的重定向代价取决于架构、分支结果多早算出，以及正确目标的指令是否在缓存里。<a class="cite" href="https://cdrdv2-public.intel.com/814198/248966-Optimization-Reference-Manual-V1-049.pdf#page=809">Intel · 流水线中错误推测与退休的计数</a>
+</p>
+</div>
+
+<h3 id="ipc">同样是 4 GHz，架构怎样影响 IPC？</h3>
+<p><strong>IPC（Instructions Per Cycle，每周期指令数）</strong>可以从两个计数算出。只看一个核心上持续运行的一条线程，把这一段时间内<strong>退休的机器指令数 ÷ 消耗的核心时钟周期数</strong>。错误路径上白做的工作花了周期，却没有可以计入分子的退休指令。现代核心能在一拍内并行处理多条独立指令，这种设计叫<strong>超标量</strong>，所以 IPC 可以大于 1。</p>
+<figure class="ipc-compare">
+<figcaption>同一段主线程代码 · 1,200 万条退休指令 · 两个核心都固定在 4 GHz</figcaption>
+<div class="ipc-sample"><b>核心甲<br><small>IPC 2.0</small></b>
+<div class="ipc-track"><i style="--share:100%"></i>
+</div><span><strong>1.50 ms</strong><small>600 万周期</small></span>
+</div>
+<div class="ipc-sample"><b>核心乙<br><small>IPC 3.0</small></b>
+<div class="ipc-track"><i style="--share:66.6667%"></i>
+</div><span><strong>1.00 ms</strong><small>400 万周期</small></span>
+</div>
+<p class="note">横条从零起算，长度表示耗时。4 GHz 每毫秒走 400 万周期。甲用 1,200 万 ÷ 2 = 600 万周期，乙用 1,200 万 ÷ 3 = 400 万周期。乙每拍平均多完成一条，同一段工作少用 0.50 ms。甲、乙和数字都是教学假设。</p>
+</figure>
+<p>指令集规定「这条机器指令应该做什么」，<strong>微架构</strong>决定芯片内部怎样把它做完。现代 x86 核心把机器指令译成内部执行的<strong>微操作</strong>，一条指令可能拆成多条。沿着这条路，就能看到哪些设计让同一段程序在每拍完成更多指令。</p>
+<div class="table-wrap">
+<table class="ipc-causes">
+<thead>
+<tr><th scope="col">核心怎样设计</th><th scope="col">游戏线程在哪种情况下能受益</th>
+</tr>
+</thead>
+<tbody>
+<tr><th scope="row">前端能供上几条</th><td>更准确的预测减少取错路。更宽的取指和译码、能复用已译码结果的微操作缓存，可以一起把更多工作送进核心。若后面已经堵住，再多送几条也只能等。</td>
+</tr>
+<tr><th scope="row">能往后看多远</th><td><strong>乱序执行</strong>让核心在一批待处理指令中先挑已经备齐输入的做。碰撞还在等角色高度时，无关的技能冷却可以先算，最后仍按程序顺序退休。若下一步的地址就存在上一步读出的数据里，两次读取就有真依赖。</td>
+</tr>
+<tr><th scope="row">后端能同时做什么</th><td>多个执行单元可以同时做加法、向量运算或访存，但各有可接的操作。两条互不依赖的加法有机会并行。一串「算完新高度 → 用它比较地面 → 按结果更新速度」仍要等前一步交出结果。</td>
+</tr>
+<tr><th scope="row">数据多久能到</th><td>缓存命中、预先取回即将访问的数据，或者同时处理几个独立的读取，都能减少空等。若主线程追着分散对象取数，一次远端内存读取就可能使许多后续指令停住。</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>回到 Ryzen 7 9700X 和 9800X3D。</strong>两颗都用 Zen 5。AMD 的架构图给 Zen 5 画出了两条取指／译码路径，并标出 8 路分派。这样的宽度给可并行的工作留出位置。9800X3D 又让同一组核心就近用到 96 MB L3，有些游戏里少跑几趟内存，即便沿用同一代核心，也可能测到更高的实际 IPC。标称的分派宽度量的是某一级能接多少内部操作，实际 IPC 要数整段时间内退休的机器指令。<a class="cite" href="https://hc2024.hotchips.org/assets/program/conference/day2/24_HC2024.AMD.Cohen.Subramony.final.pdf#page=4">AMD · Hot Chips 的 Zen 5 架构图</a><a class="jump" href="#x3d">看两款处理器的游戏实测</a>
+</p>
+<p>读一条「IPC 提升」的评测，先看是不是同一程序版本、同一场景、同一种核心和相同实际频率。换编译方式，单条向量指令可能一次更新多个角色，完成同样任务所需的指令条数也会变。到了整机，还要看这段代码是否卡在每帧的关键路径上。若 RTX 5090 已经画不及，主线程省下的 0.50 ms 未必会等量反映在屏幕帧时间里。<a class="cite" href="https://www.amd.com/en/technologies/zen-core.html">AMD · 分支预测、流水线宽度与执行窗口</a>
+</p>
+<h3>同一颗 CPU 里，核心也能分工</h3>
+<p>以采用混合架构的 Intel 处理器为例。<strong>P 核（大核、性能核）</strong>擅长尽快跑完一条关键线程。<strong>E 核（小核、能效核）</strong>用较少面积和功耗承接可并行的工作。程序里一条可以被安排执行的工作线叫<strong>线程</strong>。游戏主线程要等这次碰撞算完才能继续，适合放在响应快的核心上。解压资源、语音聊天和游戏自己的工作线程，也会争取执行时间。谁在哪个核上跑，由操作系统根据当时的情况调度。<a class="cite" href="https://www.intel.com/content/www/us/en/gaming/resources/how-hybrid-design-works.html">Intel · 混合架构与线程调度</a>
+</p>
+<h3>外频、倍频和核心频率</h3>
+<p>在常见桌面平台上，<strong>外频 BCLK</strong> 是参考时钟，<strong>倍频</strong>是核心对它采用的倍率。某个核心此刻若用 100 MHz 外频和 50 倍频，就在 <strong>100 MHz × 50 = 5,000 MHz，也就是 5 GHz</strong> 下工作。负载、温度和可用功率会影响自动加速，各个核心的实际倍率可以不同。规格页里以 GHz 标出的「基础频率」也是核心的工作频率。「最高加速频率」则描述特定条件下的峰值。<a class="cite" href="https://www.intel.com/content/www/us/en/gaming/resources/cpu-clock-speed.html">Intel · 时钟与倍频</a>
+</p>
+<h3 id="intel-hybrid">14900K 和 Ultra 9 285K 都有 24 核，为什么线程数不同？</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th scope="col">桌面处理器</th><th scope="col">物理核心</th><th scope="col">系统看到的逻辑处理器</th><th scope="col">L3 / 最高加速</th>
+</tr>
+</thead>
+<tbody>
+<tr><th scope="row">Core i9-14900K</th><td>8 P + 16 E</td><td>8 × 2 + 16 = <b>32</b></td><td>36 MB / 6.0 GHz</td>
+</tr>
+<tr><th scope="row">Core Ultra 9 285K</th><td>8 P + 16 E</td><td>8 + 16 = <b>24</b></td><td>36 MB / 5.7 GHz</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>14900K 的每个 P 核支持<strong>超线程</strong>，能保留两条硬件线程的执行状态，让它们共享这个物理核心的资源。E 核各运行一条。285K 的两类核心都各运行一条。两台机器的任务管理器都能显示「24 个核心」，逻辑处理器图却可以分别有 32 张和 24 张。能同时安排的线程更多，带来的收益取决于它们是否需要争用同一批执行资源。<a class="cite" href="https://www.intel.com/content/www/us/en/products/sku/236773/intel-core-i9-processor-14900k-36m-cache-up-to-6-00-ghz/specifications.html">Intel · 14900K 规格</a><a class="cite" href="https://www.intel.com/content/www/us/en/products/sku/241060/intel-core-ultra-9-processor-285k-36m-cache-up-to-5-70-ghz/specifications.html">Intel · 285K 规格</a>
+</p>
+<p>两者的物理布局也不同。14900K 的主要核心、共享 L3 和内存控制器在同一块硅片上。285K 采用分块封装，P 核、E 核和 L3 位于计算块，内存控制器位于 SoC 块，缓存未命中的取数路径会跨块。要比较它们在一款游戏里的表现，最高 GHz、逻辑线程数和 L3 容量都只是线索，最终还得看同一场景的帧时间。<a class="cite" href="https://download.intel.com/newsroom/2024/client-computing/Intel-Core-Ultra-200S-Series-Presentation.pdf#page=6">Intel · 计算块与缓存布局</a>
+</p>
+<h3>缓存帮核心少等几趟内存</h3>
+<p>假设城里有几百个角色，每一帧都要重新读附近角色的位置。CPU 会把最近用过的数据按小块留在片上<strong>缓存（cache）</strong>里。L1 容量小、响应快，后面还有 L2 和容量通常更大的 L3。多个核心往往共享一片 L3，具体共享范围取决于设计。能在附近找到数据叫<strong>命中</strong>。各级都没找到，才需要向主内存取，这一路通常要等得更久。</p>
+<figure class="hierarchy">
+  <figcaption>核心要读一个角色的坐标</figcaption>
+  <ol aria-label="缓存未命中时的简化访问路径">
+    <li><b>CPU 核心</b><span>发起读取</span>
+</li>
+    <li><b>L1 / L2</b><span>近端缓存</span>
+</li>
+    <li><b>L3</b><span>末级缓存</span>
+</li>
+    <li><b>IMC</b><span>内存控制器</span>
+</li>
+    <li><b>RAM</b><span>主内存</span>
+</li>
+  </ol>
+  <p class="note">按常见桌面 CPU 简化。某级缓存命中就可取回数据，一路未命中才需访问右端的 RAM。</p>
+</figure>
+
+<h3 id="x3d">9700X 和 9800X3D 同为八核，帧数差在哪里？</h3>
+<div class="table-wrap">
+<table>
+<caption>两颗桌面 Ryzen 7 都采用 Zen 5，八个核心在同一颗计算芯粒（CCD）上。</caption>
+<thead>
+<tr><th scope="col">处理器</th><th scope="col">核心 / 线程</th><th scope="col">L3 缓存</th><th scope="col">最高加速频率</th>
+</tr>
+</thead>
+<tbody>
+<tr><th scope="row">9700X</th><td>8 / 16</td><td>32 MB</td><td>5.5 GHz</td>
+</tr>
+<tr><th scope="row">9800X3D</th><td>8 / 16</td><td><strong>96 MB</strong></td><td>5.2 GHz</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>想象你在城市里拐过街角。主线程要反复查车辆位置、人物状态和场景对象。9700X 有 32 MB L3。9800X3D 用第二代 <strong>3D V-Cache</strong> 在计算芯粒下方堆叠 64 MB，让这八个核心就近共享 96 MB。若那批反复要用的数据在较小的缓存里经常被挤走，较大的缓存就能多留住一些。核心少等几次 DRAM，便能更早把下一帧交给显卡。频率决定一秒有多少周期，缓存命中会改变这些周期里有多少在等数据。<a class="cite" href="https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-7-9700x.html">AMD · 9700X</a><a class="cite" href="https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-7-9800x3d.html">AMD · 9800X3D</a><a class="cite" href="https://www.amd.com/en/products/processors/technologies/3d-v-cache.html">AMD · 缓存堆叠示意</a>
+</p>
+<div class="fact">
+<p><strong>看一次实际对照。</strong> TechSpot 用同一块桌面 RTX 5090 测《漫威蜘蛛侠 2》，选「非常高」画质和 Ultimate 光追，两颗处理器都用 DDR5-6000 CL30 的标准 EXPO 配置。1080p 下，9700X 平均 <b>89 FPS</b>，9800X3D 平均 <b>107 FPS</b>，高约 <b>20%</b>。把分辨率改到 4K，同一测试里两者只差约 2 FPS，成绩都落在约 75～77 FPS。显卡要画的像素多了，CPU 省下的等待时间对最终出帧节奏影响就小了。这组实测比较的是两颗完整处理器。要把差距精确归因给 L3，还需要同一段代码的缓存未命中次数、等待周期等计数。换游戏或换场景，20% 这个数也会变。<a class="cite" href="https://www.techspot.com/article/3147-amd-expo-ull-ultra-low-latency-memory/">TechSpot · 平台、游戏设置与实测</a>
+</p>
+</div>
+<figure class="fps-chart">
+<figcaption>同一块 RTX 5090，《漫威蜘蛛侠 2》的平均帧率</figcaption>
+<div class="fps-group"><b>1080p</b>
+<div>
+<div class="fps-row"><small>9700X</small><span class="fps-track" aria-hidden="true"><i style="width:74.16666666666667%" class=""></i></span><strong>89 FPS</strong>
+</div>
+<div class="fps-row"><small>9800X3D</small><span class="fps-track" aria-hidden="true"><i style="width:89.16666666666667%" class="x3d"></i></span><strong>107 FPS</strong>
+</div>
+</div>
+</div>
+<div class="fps-group"><b>4K</b>
+<div>
+<div class="fps-row"><small>9700X</small><span class="fps-track" aria-hidden="true"><i style="width:62.5%" class=""></i></span><strong>75 FPS</strong>
+</div>
+<div class="fps-row"><small>9800X3D</small><span class="fps-track" aria-hidden="true"><i style="width:64.16666666666667%" class="x3d"></i></span><strong>77 FPS</strong>
+</div>
+</div>
+</div>
+<p class="note">横条从 0 起算，右端为 120 FPS。1080p 提升为 (107 − 89) ÷ 89 ≈ 20.2%。4K 原测报告多数组合平均 77 FPS，标准配置的 9700X 低 2 FPS。横条按这组描述绘制。</p>
+</figure>
+<h3 id="multi-ccd">换成 9950X3D，128 MB 缓存在哪里？</h3>
+<p><strong>CCD</strong> 是一小块包含 CPU 核心及其本地 L3 的硅片。Ryzen 9 9950X3D 有 16 核 32 线程，核心分布在两颗八核 CCD 上，共用另外一颗 I/O 芯粒提供的内存控制器等资源。它标出的 128 MB L3 可以在图里逐项相加。</p>
+<figure class="ccd-layout">
+<figcaption>Ryzen 9 9950X3D 内部的两组核心</figcaption>
+<div class="ccd-pair">
+<div><b>带堆叠缓存的 CCD</b><span>8 个 Zen 5 核心</span><strong>32 + 64 = 96 MB 本地 L3</strong>
+</div>
+<div><b>常规 CCD</b><span>8 个 Zen 5 核心</span><strong>32 MB 本地 L3</strong>
+</div>
+</div>
+<div class="ccd-io">两颗 CCD 通过片间互连与 I/O 芯粒通信，访问系统内存</div>
+</figure>
+<p>一条游戏线程在常规 CCD 上跑，最近的 L3 就是这边的 32 MB。若相关线程经常跨 CCD 交换数据，还要付出片间通信的代价。Windows 配合 AMD 芯片组驱动，识别到合适的游戏负载时可以优先使用带大缓存的那一边。能把工作分给许多线程的视频编码等任务，则可以利用两边的核心。这样也就能理解，核心数翻倍后，一条关键游戏线程能就近用到的缓存仍是它所在 CCD 的那一份。<a class="cite" href="https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-9-9950x3d.html">AMD · 9950X3D 规格</a><a class="cite" href="https://www.techspot.com/review/2965-amd-ryzen-9-9950x3d/">TechSpot · 双 CCD 的布局与调度实测</a>
+</p>
+<h3 id="fabric">Intel 的 Ring Bus 和 Ryzen 的 Infinity Fabric</h3>
+<p>CPU 要读的坐标没在本地缓存找到，接下来请求往哪里走？<strong>Ring Bus</strong> 是酷睿部分架构中连接多个站点的片上环形互连。<strong>Infinity Fabric（IF）</strong> 是 AMD 的互连体系，在桌面 Zen 5 上承担 CCD 与 I/O 芯粒之间的数据传输。</p>
+<figure class="topology">
+<figcaption>互连在芯片里长什么样？</figcaption>
+<div class="topo-pair">
+<div>
+<h4>Core i9-14900K · 环形互连</h4>
+<div class="ring-sketch" role="group" aria-label="核心、缓存分片和系统代理接到环上"><span>核心 / L3 分片</span><span>另一组核心 / L3</span><b>Ring Bus</b><span>其他环上站点</span><span>系统代理</span>
+</div><small>请求沿环抵达相应站点。图中仅画部分站点。</small>
+</div>
+<div>
+<h4>Ryzen 9 9950X3D · 芯粒互连</h4>
+<div class="if-sketch">
+<div class="if-ccds"><span>CCD ① / L3</span><span>CCD ② / L3</span>
+</div><b>Infinity Fabric</b><span class="io-node">I/O 芯粒 · 内存控制器</span>
+</div><small>访问另一颗 CCD 或主内存时，会用到片间链路。</small>
+</div>
+</div>
+</figure>
+
+<p id="ring-imc"><strong>IMC（集成内存控制器）</strong>接下需要访问内存的请求，选择通道、存储体和行，再按相应时序发出读写命令。从核心走到 IMC，要经过哪些地方，取决于 CPU 的内部布局。</p>
+<figure class="route-compare">
+<figcaption>一次需要访问 DDR5 的读取，按架构简化</figcaption>
+<div><b>i9-14900K</b><span>核心 / 近端缓存</span><i aria-hidden="true">→</i><span>Ring / 共享 L3</span><i aria-hidden="true">→</i><span>系统代理 / IMC</span><i aria-hidden="true">→</i><span>DDR5</span>
+</div>
+<div><b>Ultra 9 285K</b><span>计算块 / Ring / L3</span><i aria-hidden="true">→</i><span>跨块互连</span><i aria-hidden="true">→</i><span>SoC 块 / IMC</span><i aria-hidden="true">→</i><span>DDR5</span>
+</div>
+<div><b>Ryzen 9000</b><span>CCD 内核心 / L3</span><i aria-hidden="true">→</i><span>Infinity Fabric</span><i aria-hidden="true">→</i><span>I/O 芯粒 / IMC</span><i aria-hidden="true">→</i><span>DDR5</span>
+</div>
+</figure>
+<p>14900K 的 Ring 与末级缓存共享频率，监控常写 <b>Ring/Cache Clock</b>。核心跑 5 GHz 时，环可以按另一频率工作。L3 的 MB 量的是容量，Ring 的 GHz 量的是互连时钟。285K 的计算块也有 Ring，离开计算块去内存控制器还会经过片间链路。<a class="cite" href="https://edc.intel.com/content/www/us/en/design/products/platforms/details/raptor-lake-s/13th-generation-core-processors-datasheet-volume-1-of-2/006/ring-interconnect/">Intel · 14900K 所属架构的 Ring</a><a class="cite" href="https://edc.intel.com/content/www/us/en/design/products/platforms/details/arrow-lake-s/core-ultra-200s-series-processors-datasheet-volume-1-of-2/007/ring-interconnect/">Intel · Core Ultra 200S Ring</a>
+</p>
+<p>Ryzen 的监控项 <b>FCLK</b> 表示 fabric 时钟。9950X3D 的两个 CCD 各自有本地 L3，跨 CCD 通信要经过片间互连和 I/O 芯粒。AM5 里说「内存同步」，通常是在比较控制器 <b>UCLK</b> 与内存 <b>MCLK</b>。FCLK 可以单独运行。下面用三组 DDR5 的实际数字再看一次。<a class="cite" href="https://hc2024.hotchips.org/assets/program/conference/day2/24_HC2024.AMD.Cohen.Subramony.final.pdf#page=23">AMD · 桌面 Zen 5 的 CCD、IF 与 I/O 芯粒</a><a class="jump" href="#memory-clocks">查看同步和分频</a>
+</p>
+<h3 id="hedt">为什么 192 核的服务器，游戏帧率也可能输给桌面 CPU？</h3>
+<p>一台机器同时服务两百个玩家，和其中一个玩家想让下一帧尽快出现，是两个问题。前者关心每秒完成多少份工作，叫<strong>吞吐量</strong>。后者关心一项工作从输入到完成等多久，叫<strong>延迟</strong>。<b>HEDT</b> 是高端桌面平台，历史上的 Intel Core 至尊版和现在的部分 Threadripper 都属于这一类。Xeon（至强）覆盖工作站和服务器，AMD 的服务器系列叫 <b>EPYC（霄龙）</b>。</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th scope="col">代表型号</th><th scope="col">核心 / 内存通道</th><th scope="col">这些资源能发挥在哪里</th>
+</tr>
+</thead>
+<tbody>
+<tr><th scope="row">Core i9-10980XE 至尊版</th><td>18 核 / 4 通道</td><td>当年的高端桌面平台，能并行渲染和处理大数据。和新款桌面 CPU 比，还跨了数代核心架构。<a class="cite" href="https://www.intel.com/content/www/us/en/products/sku/198017/intel-core-i910980xe-extreme-edition-processor-24-75m-cache-3-00-ghz/specifications.html">Intel 规格</a></td>
+</tr>
+<tr><th scope="row">Xeon w9-3595X</th><td>60 核 / 8 通道</td><td>工作站可以给多路仿真、编译任务和大容量内存同时分配资源。<a class="cite" href="https://www.intel.com/content/www/us/en/products/sku/240482/intel-xeon-w93595x-processor-112-5m-cache-2-00-ghz/specifications.html">Intel 规格</a></td>
+</tr>
+<tr><th scope="row">Threadripper 9980X</th><td>64 核 / 4 通道</td><td>线程撕裂者可以并行计算许多渲染块，并用较多 PCIe 通道连接扩展设备。<a class="cite" href="https://www.amd.com/en/products/processors/ryzen-threadripper/9000-series/amd-ryzen-threadripper-9980x.html">AMD 规格</a></td>
+</tr>
+<tr><th scope="row">EPYC 9965</th><td>192 核 / 12 通道</td><td>一台服务器能承担大量独立请求或虚拟机，多通道帮助很多核心同时读写数据。<a class="cite" href="https://www.amd.com/en/products/processors/server/epyc/9005-series/amd-epyc-9965.html">AMD 规格</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>还可以把 9980X 的缓存算一遍。规格表写 <strong>256 MB L3</strong>，拆开是八颗 CCD 各有 <strong>32 MB</strong>。一条游戏主线程在其中一颗运行，能就近命中的容量就是这一份。对照下文 9850X3D 单颗 CCD 上的 96 MB，就能看出顶级工作站的总缓存更大，一条游戏线程却可能更频繁地等远处的数据。<a class="cite" href="https://www.techspot.com/review/3020-amd-ryzen-threadripper-9980x-9970x/">TechSpot · 9980X 芯粒数量与缓存布局</a>
+</p>
+<figure class="serial-chart">
+<figcaption>把同一帧交给更多核心，会快多少？</figcaption>
+<div><b>8 个核心</b><span class="serial-track"><i style="width:75%"></i><em style="width:12.5%"></em></span><strong>7.00 ms</strong>
+</div>
+<div><b>64 个核心</b><span class="serial-track"><i style="width:75%"></i><em style="width:1.5625%"></em></span><strong>6.13 ms</strong>
+</div>
+<p class="note">教学算例。深蓝段是有先后依赖的 6 ms，青绿色段原有 8 ms 工作，可理想平分。假设每核一样快且没有同步开销，用时分别是 6 + 8/8 和 6 + 8/64。</p>
+</figure>
+<p>游戏主线程要先知道碰撞结果，才能更新位置并提交相应绘制。这段<strong>关键路径</strong>会受单核执行速度、缓存命中和线程间通信影响。14900K 有能快速执行关键线程的 P 核，<strong>Ryzen 7 9850X3D</strong> 则让同一 CCD 的八核共享 96 MB L3，最高加速为 5.6 GHz。高核心数平台的额外核心、内存通道和 PCIe 通道适合并行工作，而一局游戏可能用不满。跨芯粒访问、同步和功率预算也会影响每帧时间。游戏引擎若善于并行会出现不同结果，开到 RTX 5090 成为瓶颈时，各款 CPU 的帧率还可能靠拢。<a class="cite" href="https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-7-9850x3d.html">AMD · 9850X3D 规格</a>
+</p>
+<p>同一款游戏就有两种等法。TechSpot 测《龙腾世纪：影障守护者》的着色器编译，9800X3D 用了 173 秒，285K 用了 166 秒，9950X3D 用了 116 秒，32 核的 9970X 和 64 核的 9980X 都是 80 多秒。编译能摊给很多核心，利用率也有上限。进入游戏后，你等的是一帧的关键路径完成。编译耗时不能直接换算成游戏 FPS。<a class="cite" href="https://www.techspot.com/review/3020-amd-ryzen-threadripper-9980x-9970x/">TechSpot · Threadripper 的并行渲染、着色器编译与游戏测试</a>
+</p>
+</section>

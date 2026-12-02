@@ -1,0 +1,118 @@
+<section class="chapter" id="mouse" data-nav="外设 · 鼠标" aria-labelledby="mouse-title">
+<header class="chap-head"><span class="chapno" aria-hidden="true">@@NUMBER@@</span>
+<h2 class="title" id="mouse-title">移动一英寸，鼠标报告了什么</h2>
+</header>
+<p class="lead">把鼠标在垫子上向右推 2.54 厘米。底部传感器先读到表面纹理的移动，鼠标把位移和按键状态报给电脑，游戏再把它们换成视角和动作。传感器、回报率、微动和脚贴分别参与其中不同的一步。</p>
+<nav class="topic-links" aria-label="鼠标章节内导航"><a href="#mouse-sensors">3395、3950 与 HERO</a><a href="#mouse-sensitivity">DPI 与 eDPI</a><a href="#mouse-polling">回报率与 LOD</a><a href="#mouse-switch">微动</a><a href="#mouse-grip">握法与发力</a><a href="#mouse-feet">胶贴与脚贴</a></nav>
+<h3 id="mouse-sensors">鼠标底下的「眼睛」怎么知道移动了？</h3>
+<div class="frame-chain"><span>光源照亮垫面</span><i aria-hidden="true">→</i><span>传感器连续采样纹理</span><i aria-hidden="true">→</i><span>比较相邻样本求 Δx、Δy</span><i aria-hidden="true">→</i><span>主控打包上报</span>
+</div>
+<p>常见游戏鼠标用光学传感器对照相邻的表面图样，算出移动方向和距离，再换算成整数计数（counts）。<b>CPI</b> 表示实际移动一英寸对应多少计数，鼠标规格里习惯写 <b>DPI</b>。下面固定到具体整鼠，便于看清楚哪些数字属于传感器，哪些属于整机配置。</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th scope="col">传感器与整鼠</th><th scope="col">读懂这个例子</th>
+</tr>
+</thead>
+<tbody>
+<tr><th scope="row">PixArt 原相 PAW3395<br>Endgame Gear XM2 8k</th><td>最高 26,000 CPI，标称追踪速度 650 IPS。这个有线型号已经能以 8000 Hz 上报。<a class="cite" href="https://endgamegear.com/products/xm2-8k-gaming-mouse">Endgame Gear · XM2 8k</a></td>
+</tr>
+<tr><th scope="row">PixArt PAW3950<br>XM2 8k v2 定制版</th><td>最高 30,000 CPI、750 IPS，这个实现提供 0.7～1.7 mm 的多档 LOD。两代整鼠都能上报 8 kHz，传感器型号的变化还体现在追踪上限、抬起高度调节等方面。<a class="cite" href="https://endgamegear.com/products/xm2-8k-gaming-mouse-copy?variant=46495338987740">Endgame Gear · XM2 8k v2</a></td>
+</tr>
+<tr><th scope="row">罗技 HERO 25K<br>初代 PRO X SUPERLIGHT</th><td>最高 25,600 DPI。罗技会按移动状态调节传感器内部采样以管理耗电。把驱动实际设为 800 DPI，移动一英寸时，目标输出仍约 800 个计数。<a class="cite" href="https://ir.logitech.com/news/news-details/2020/Logitech-G-Unveils-Its-Lightest-Wireless-Esports-Gaming-Mouse-Yet/default.aspx">罗技 · 初代 SUPERLIGHT 与 HERO 25K</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><b>IPS</b> 在这张表里是 inches per second，量传感器能跟住多快的物理移动。规格里的 50G 一类数字量可跟踪的加速度。用 800 DPI 横移时，是否跟手还取决于主控固件、上报节奏、无线连接和游戏输入处理。包装上最大的 DPI 很少是实际使用档位。</p>
+<h3 id="mouse-sensitivity">800 DPI 换 1600，怎样让同一款游戏的转身距离接近？</h3>
+<div class="lab" id="mouse-edpi">
+<div class="lab-top">
+<h4>在同一游戏里，把鼠标平移一英寸</h4>
+</div>
+<p class="note">假设原始输入、线性灵敏度、无加速，镜头和缩放设置相同。</p>
+<div class="controls" role="group" aria-label="鼠标灵敏度组合" aria-controls="edpi-output"><button type="button" data-edpi="800,1.2" aria-pressed="true">800 × 1.2</button><button type="button" data-edpi="1600,0.6" aria-pressed="false">1600 × 0.6</button><button type="button" data-edpi="1600,1.2" aria-pressed="false">1600 × 1.2</button>
+</div>
+<div id="edpi-output" aria-live="polite">
+<div class="formula">800 × 1.2 = 960 eDPI</div>
+<p class="result">移动一英寸产生约 800 个原始计数。以第一组为基准，转角是 1 倍。</p>
+</div>
+<p class="note"><b>eDPI = DPI × 游戏灵敏度。</b> 前两组都是 960 eDPI，后一组有两倍原始计数、每个计数的增益减半。第三组是 1920 eDPI，转同样的角度大约只需一半距离。</p>
+</div>
+<p>不同游戏把「灵敏度 1」换成角度的系数可能不同。要跨游戏比较实际转身，可以在腰射、固定设置下，对准墙上一条边，量转满一圈走了多少厘米，记作 <b>cm/360°</b>。瞄镜倍率和视野也会改变手感。<a class="jump" href="#mouse-acceleration">试一下 Windows 鼠标加速和原始输入</a>
+</p>
+<h4 id="mouse-acceleration">同样移动 5 厘米，为什么快推和慢推结果不同？</h4>
+<p>鼠标加速让快速移动和慢速移动采用不同的映射倍率。</p>
+<p>找一个固定起点，让鼠标沿垫子慢慢移动 5 厘米，再从同一起点快速移动 5 厘米。观察桌面指针各走了多远。Windows 11 可在 <span class="path">设置 → 蓝牙和设备 → 鼠标</span> 找「增强指针精度」，部分版本在「其他鼠标设置 → 指针选项」里。游戏若用 <b>Raw Input（原始输入）</b> 读取相对位移，通常会绕过 Windows 桌面指针的速度与加速处理，再用游戏自己的灵敏度或加速设置。进训练场重复同一个动作，分别看桌面光标和游戏镜头的结果。<a class="cite" href="https://support.microsoft.com/zh-cn/windows/hardware/input-devices/change-mouse-settings">微软 · 鼠标设置</a><a class="cite" href="https://learn.microsoft.com/en-us/windows/win32/api/winuser/ns-winuser-rawmouse">微软 · 原始鼠标输入</a>
+</p>
+
+<h3 id="mouse-polling">回报率管时间，LOD 管抬鼠标时还能不能追踪</h3>
+<figure class="per-fig">
+<figcaption>同样 8 ms 里，主机最密能收到几次报告？</figcaption>
+<div class="poll-row"><b>125 Hz</b><span class="poll-line" style="--step:100.0%" aria-hidden="true"></span><small>8 ms</small>
+</div>
+<div class="poll-row"><b>1000 Hz</b><span class="poll-line" style="--step:12.5%" aria-hidden="true"></span><small>1 ms</small>
+</div>
+<div class="poll-row"><b>4000 Hz</b><span class="poll-line" style="--step:3.125%" aria-hidden="true"></span><small>0.25 ms</small>
+</div>
+<div class="poll-row"><b>8000 Hz</b><span class="poll-line" style="--step:1.5625%" aria-hidden="true"></span><small>0.125 ms</small>
+</div>
+<p class="note">每一小段代表一个理论报告间隔。125 Hz 为 8 ms，1000 Hz 为 1 ms，4000 Hz 为 0.25 ms，8000 Hz 为 0.125 ms。</p>
+</figure>
+<p>传感器在内部对垫面拍多少次、鼠标通过 USB 或接收器向主机报多少次、游戏多久采一次输入，是三种节奏。从 1000 Hz 升到 8000 Hz，报告间隔从 1 ms 缩到 0.125 ms。假设事件等概率落在两次上报之间，且下一次上报就能带上，单算等待下一次上报的平均值，是从 0.5 ms 变成 0.0625 ms，平均省约 0.44 ms。高回报率可以让快速移动更细密，也会增加主机处理报告的工作，无线时还可能增加耗电。整机点击到屏幕的延迟还包括游戏、显卡和显示器。<a class="jump" href="#reflex">沿输入到屏幕的时间线往后看</a>
+</p>
+<p><strong>LOD（Lift-Off Distance，抬起停止追踪高度）</strong>可以这样体会：低灵敏度玩家扫到垫子边缘，把鼠标抬起移回中间。如果抬起时传感器还读得到表面，准星可能跟着回跑。较低 LOD 可让它早点停。太低时，软垫起伏、脚贴厚度或特定表面又可能使正常追踪断续。有些型号还能分别设置放回后恢复追踪的高度。<a class="cite" href="https://www.razer.com/eu-en/gaming-mice/razer-viper-v3-hyperspeed">雷蛇 · 抬起与落下距离</a>
+</p>
+<h3 id="mouse-switch">微动决定一次按下怎样变成电信号</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th scope="col">按键结构</th><th scope="col">从手指到「按下」</th>
+</tr>
+</thead>
+<tbody>
+<tr><th scope="row">机械微动</th><td>按键推动簧片跨过触发点，金属触点闭合。接触瞬间可能弹跳，固件用消抖避免把一次点击算多次。按压力、预行程和释放手感会影响点按节奏。</td>
+</tr>
+<tr><th scope="row">光学微动</th><td>按压让遮光部件改变光束状态，接收器据此识别点击。光学检测避开金属触点弹跳，实际延迟仍取决于机械行程、扫描和上报。<a class="cite" href="https://www.razer.com/eu-en/gaming-mice/razer-viper-ultimate">雷蛇 · 光学鼠标开关</a></td>
+</tr>
+<tr><th scope="row">电磁感应按键<br>罗技 HITS</th><td>PRO X2 SUPERSTRIKE 用电感感测主键的位移，固件按设定的深度触发、按回弹量复位，触觉反馈另行产生。玩家可以分开调整触发动作和「咔哒」的感觉。其他标为磁性或霍尔的结构要看各自的检测原理。<a class="cite" href="https://www.logitechg.com/en-ie/discover/learn/superstrike-rapid-trigger">罗技 · HITS 感应与复位</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="mouse-grip">看哪里接触鼠壳，再看哪里带动鼠标</h3>
+<figure class="per-fig">
+<figcaption>从上方看右手鼠标。蓝色标出主要接触区，位置因手形而异。</figcaption>
+<div class="grip-pair">
+<div><span aria-hidden="true" class="mouse-outline palm"><i></i><i></i><i></i><i></i><i></i></span><b>趴握</b><small>指面与掌面</small>
+</div>
+<div><span aria-hidden="true" class="mouse-outline claw"><i></i><i></i><i></i><i></i><i></i></span><b>抓握</b><small>指尖与掌根</small>
+</div>
+<div><span aria-hidden="true" class="mouse-outline finger"><i></i><i></i><i></i><i></i><i></i></span><b>指握</b><small>以指尖为主</small>
+</div>
+</div>
+</figure>
+<p><strong>趴握（palm）</strong>让掌面和手指较大面积贴着外壳。<strong>抓握（claw）</strong>把指节弓起来，以指尖和掌根支撑。<strong>指握（fingertip）</strong>主要靠手指夹持和按键，掌心通常离开鼠背。手大小、鼠背高度、侧腰宽度都会改变同一款鼠标在你手里的握法。</p>
+<p><strong>手臂发力</strong>用前臂带鼠标划过较长距离，适合做大角度转身。<strong>手腕发力</strong>使鼠标绕腕附近走一小段弧线，手指还可做短距离修正。<strong>混合发力</strong>很常见，例如先用手臂把准星送到目标附近，再用手腕和手指完成最后一点修正。同一个人趴握也能动腕，抓握也能用臂。试手感时，可以分别做一次大幅转身、持续跟踪和短距离定位。</p>
+<h3 id="mouse-feet">手上贴防滑胶，底下贴脚贴，作用刚好相反</h3>
+<p>侧裙和主键上的<strong>防滑胶贴（grip tape）</strong>增加手指和外壳的抓力，常用在手汗容易打滑的位置。它还会增加一点厚度，改变鼠标侧腰的宽度。底部的<strong>脚贴（mouse skates / feet）</strong>承重并接触鼠标垫，改变起步、滑行与刹停的阻力。<a class="cite" href="https://www.razer.com/de-de/gaming-mice-accessories/razer-mouse-grip-tape">雷蛇 · 鼠标防滑贴</a>
+</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th scope="col">三种脚贴例子</th><th scope="col">材料、形状和垫面搭配</th>
+</tr>
+</thead>
+<tbody>
+<tr><th scope="row">ARTISAN 水蜘蛛<br>MIZUGUMO FUTAE-P8</th><td>这里选用 <b>DURACON 聚甲醛（POM）</b>版本。圆点和微曲接触面是形状，POM 是材质。圆点承重集中，软垫上数量和分布会影响下陷、晃动与拖感。ARTISAN 为这款脚贴推荐布垫，较软底材可能要增加支撑点。<a class="cite" href="https://artisan-jp.com/global/mizugumo-futae-p8">ARTISAN · 水蜘蛛 FUTAE-P8</a><a class="cite" href="https://www.negitaku.org/news/n-26819">ARTISAN 开发者 · POM 材料说明</a></td>
+</tr>
+<tr><th scope="row">Pulsar Superglide Type-C<br>玻璃脚贴</th><td>例如 Superglide Type-C Universal Dot 采用强化铝硅玻璃，也有圆点形状。硬滑面在合适的布垫上会给出不同的起步与滑行反馈。玻璃脚贴和玻璃垫要看双方说明，硬表面之间夹一粒灰就可能产生明显刮感。Pulsar 对这类玻璃脚不建议玻璃垫配对。<a class="cite" href="https://us.pulsar.gg/collections/glass-series/products/superglide-type-c-universal-dot">Pulsar · Superglide 玻璃脚贴</a></td>
+</tr>
+<tr><th scope="row">PTFE 脚贴<br>许多鼠标原厂配备</th><td>俗称特氟龙或铁氟龙，材质是<strong>聚四氟乙烯</strong>。初代 PRO X SUPERLIGHT 原配大面积无添加 PTFE 脚贴。它也能做成小圆点，边缘倒角、面积、厚度与垫面会共同影响手感。<a class="cite" href="https://ir.logitech.com/news/news-details/2020/Logitech-G-Unveils-Its-Lightest-Wireless-Esports-Gaming-Mouse-Yet/default.aspx">罗技 · 原厂 PTFE 脚贴</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>换脚贴后，可以先在原来的垫面试一次横移和抬鼠回中。厚度变了，光学传感器到表面的距离也变了。<a class="jump" href="#mousepads">接着看脚贴下面的鼠标垫</a>
+</p>
+</section>

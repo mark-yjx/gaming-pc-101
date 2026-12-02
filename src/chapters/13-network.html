@@ -1,0 +1,44 @@
+<section class="chapter" id="network" data-nav="竞技游戏的网络" aria-labelledby="network-title">
+<header class="chap-head"><span class="chapno" aria-hidden="true">@@NUMBER@@</span>
+<h2 class="title" id="network-title">从自己先动，到服务器确认</h2>
+</header>
+<p class="lead">训练场转身很跟手，一进线上比赛，对手却会瞬移。你自己的镜头可以先在本机更新，对手从掩体后走出来的消息，却得从另一台电脑传过来。</p>
+<div class="net-path" role="group" aria-label="游戏数据包经过的路径"><b>你的电脑</b><i aria-hidden="true">↔</i><b>网线或 Wi-Fi</b><i aria-hidden="true">↔</i><b>路由器</b><i aria-hidden="true">↔</i><b>运营商网络</b><i aria-hidden="true">↔</i><b>游戏服务器</b>
+</div>
+<p>你的操作会被编码成小<strong>数据包</strong>，沿途的路由器根据 IP 地址把包向目的地转发。很多竞技游戏用 <strong>UDP</strong> 传实时状态，由游戏决定哪些重要消息要确认或重发，哪些旧位置可以用新位置代替。<strong>TCP</strong> 把成功交付给应用的字节按顺序排列。某段丢失后，后续字节可能先等它重传。下载补丁很看重完整性，实时位置则可能在等候中就过时了。每个游戏怎样组合这些机制，由它的网络设计决定。</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th scope="col">看哪个数</th><th scope="col">对这一局意味着什么</th>
+</tr>
+</thead>
+<tbody>
+  <tr><th scope="row">带宽 · Mb/s</th><td>单位时间能传多少数据。100 Mb/s 理论约 12.5 MB/s，影响下载更新。线路被上传占满时，新来的游戏包也可能排队。</td>
+</tr>
+  <tr><th scope="row">Ping / RTT · ms</th><td>发到这台游戏服务器再回来的往返时间。就近机房、实际路由和排队都会影响它。测速站和游戏服务器可能走不同路径。</td>
+</tr>
+  <tr><th scope="row">抖动 · jitter</th><td>包到达的时间间隔或测得延迟的波动。例如两条线路平均都 35 ms，一条始终很稳，另一条在 10～60 ms 间来回跳，后者更难平滑呈现状态。</td>
+</tr>
+  <tr><th scope="row">丢包 · %</th><td>本应收到的包有一部分没到。连续漏掉几个位置更新，比偶尔隔很久丢一个更容易看出跳动、停顿或位置纠正。</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>游戏内的网络统计比通用测速更接近当局情况。在一条高带宽线路上，远端机房仍可能有高 ping。Wi-Fi 干扰或家人上传大文件，则可能让原本很低的 ping 突然抖起来。<a class="cite" href="https://help.ea.com/en/articles/ea-sports-fc/connection-quality/">EA · Ping、抖动与丢包</a><a class="cite" href="https://help.steampowered.com/en/faqs/view/3e5a-cfb6-2269-d6c1">Valve · 游戏网络诊断</a>
+</p>
+<h3>为什么自己先动了，又被拉回来？</h3>
+<p>在<strong>服务器权威</strong>的游戏里，服务器维护对局的最终状态。你按下移动键，客户端可以先<strong>预测</strong>一步，立刻画出自己移动，等服务器回报后再<strong>校正</strong>。若两边的位置差得多，会感到人物被拉回。对于其他玩家，客户端常短暂缓存最近几次位置更新，在它们之间<strong>插值</strong>，用一点显示延迟换取移动平滑。<a class="cite" href="https://playvalorant.com/en-us/news/game-updates/valorant-gameplay-consistency-update-2/">Riot · 预测、缓冲与纠正</a>
+</p>
+<figure class="net-clock" id="packet-clock">
+  <figcaption>一条移动指令，为什么网络往返 35 ms，却在第 40 ms 才等到服务器确认？</figcaption>
+  <ol>
+    <li><b>0 ms</b><strong>本机预测并发包</strong><span>本地先更新角色位置。</span></li>
+    <li><b>16 ms</b><strong>指令到服务器</strong><span>上行用了 16 ms。</span></li>
+    <li><b>21 ms</b><strong>服务器确认并回包</strong><span>排到处理这条指令用了 5 ms。</span></li>
+    <li><b>40 ms</b><strong>本机收到确认</strong><span>下行用了 19 ms，客户端可以校正。</span></li>
+  </ol>
+  <p class="note">这是一次虚构的时序。单算网络传输是 16 + 19 = 35 ms，加上服务器等候便是 40 ms。去程和回程可以不同，单凭 ping 无法求出各自实际用时。游戏显示的 ping 是否计入处理时间，取决于它在哪里打时间戳。显示器何时扫到这个角色，还受本地出帧和扫描影响。<a class="cite" href="https://www.riotgames.com/en/news/peeking-valorants-netcode">Riot · 输入、服务器模拟与画面呈现</a></p>
+</figure>
+<p><strong>Tick rate</strong> 指服务器每秒推进多少次模拟。假设服务器以 128 tick/s 工作，每一步约 7.8 ms。每个 tick 是否发一个包、怎样合并更新，由游戏决定。屏幕可以用 240 Hz 刷新，但关于对手的新信息还取决于服务器处理、发包节奏和网络传播。你在屏幕上看到开火，到服务器确认命中，中间经过另一条时间线。<a class="cite" href="https://www.riotgames.com/en/news/peeking-valorants-netcode">Riot · 竞技游戏的客户端与服务器</a>
+</p>
+</section>

@@ -1,0 +1,13 @@
+<section class="chapter" id="diagnose" data-nav="认识自己的电脑" aria-labelledby="diagnose-title">
+<header class="chap-head"><span class="chapno" aria-hidden="true">@@NUMBER@@</span>
+<h2 class="title" id="diagnose-title">在自己的电脑上查一次</h2>
+</header>
+<p class="lead">打开 Windows 任务管理器，看自己的电脑装了什么，再进常玩的游戏，对照帧时间和网络读数。</p>
+<h3>三分钟认自己的电脑</h3>
+<ol class="steps">
+  <li>按 <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Esc</kbd> 打开<strong>任务管理器 → 性能</strong>。点 CPU 看型号、核心和逻辑处理器数量，点内存看总量与可用量，点磁盘看设备型号与介质类型（若提供）。「磁盘 0」是设备编号，C: 是卷的盘符。</li>
+  <li>点 GPU 看型号，找到 <b>3D</b> 引擎、<b>专用 GPU 内存</b>和<b>共享 GPU 内存</b>。有核显和独显的电脑可能列出 GPU 0、GPU 1，编号顺序不能说明哪块更快。「进程」页可用 GPU 引擎列确认游戏实际在用哪块。<a class="cite" href="https://support.microsoft.com/zh-cn/accessibility/windows/use-a-screen-reader-to-navigate-windows-support-tools">微软 · 任务管理器</a><a class="cite" href="https://devblogs.microsoft.com/directx/gpus-in-the-task-manager/">微软 · GPU 引擎读数</a>
+</li>
+  <li>游戏里打开能用的性能统计，留意 FPS、帧时间，在线时再加 ping 和丢包。在同一场景走同一段路，先记原值，只改一个选项，再走一次。切到任务管理器会改变前后台状态，可在游戏结束后看刚才的短段曲线，或用游戏内叠加显示读取。</li>
+</ol>
+</section>
