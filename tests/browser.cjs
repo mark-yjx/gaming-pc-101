@@ -18,7 +18,7 @@ async function check(engine) {
       // in every engine so a missing embedded asset still fails the regression.
       const context = await browser.newContext({
         offline: engine !== "webkit",
-        locale: "zh-CN",
+        locale: "en",
         acceptDownloads: true,
         ...options,
       });
@@ -77,12 +77,12 @@ async function check(engine) {
     assert.equal(await slider.inputValue(), "7");
     assert.match(
       await page.locator("#pipe-readout").innerText(),
-      /四条指令全部完成/,
+      /All four instructions have finished/,
     );
     await page.locator('button[data-ssdspace="tight"]').click();
     assert.match(
       await page.locator(".write-case:visible .formula").innerText(),
-      /43.5 秒/,
+      /43\.5 seconds/,
     );
     assert.equal(await page.locator(".rate-cards li").count(), 3);
     assert.deepEqual(await page.locator(".net-clock li b").allTextContents(), [
@@ -93,6 +93,11 @@ async function check(engine) {
     ]);
     await page.goto(url + "#irq");
     assert.equal(await page.locator("#irq").getAttribute("open"), "");
+
+    assert.equal(await page.locator("html").getAttribute("lang"), "en");
+    const switcher = page.locator(".language-link");
+    assert.equal(await switcher.getAttribute("hreflang"), "zh-CN");
+    assert.equal(await switcher.evaluate((a) => a.href), "https://mark-yjx.github.io/gaming-pc-101/zh-cn/#irq");
 
     const flipbookText = await page
       .locator(".shot")

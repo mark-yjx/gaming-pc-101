@@ -1,74 +1,74 @@
-<section class="chapter" id="windows" data-nav="Windows 怎样调度" aria-labelledby="windows-title">
+<section class="chapter" id="windows" data-nav="Windows scheduling" aria-labelledby="windows-title">
 <header class="chap-head"><span class="chapno" aria-hidden="true">@@NUMBER@@</span>
-<h2 class="title" id="windows-title">Windows 怎样让程序一起跑</h2>
+<h2 class="title" id="windows-title">How Windows runs programs together</h2>
 </header>
-<p class="lead">你能一边打游戏、一边语音、后台还在下更新，是因为这些程序都能向 Windows 要资源。操作系统负责决定谁可以用哪段内存、谁接下来在哪个核心上跑，以及哪个程序有权读写哪些文件。</p>
-<nav class="topic-links" aria-label="Windows 章节内导航"><a href="#scheduling">前台与后台</a><a href="#affinity-priority">CPU 亲和性与优先级</a><a href="#process-lasso">Process Lasso 示例</a><a href="#timer-resolution">系统时钟与唤醒</a><a href="#irq">IRQ 与中断亲和性</a></nav>
-<h3>从按下开机键到双击游戏</h3>
-<p>上电后，主板上的<strong>固件 UEFI</strong> 先让硬件就绪，找到系统盘上的启动程序。启动程序加载 Windows 的<strong>内核</strong>，也就是管理核心资源的部分。<strong>驱动</strong>让系统能和具体型号的显卡、网卡、存储控制器等设备协作。桌面出现后，双击的游戏原本只是硬盘上的程序文件。Windows 为它建立<strong>进程</strong>，提供独立的虚拟地址空间和可使用的资源。进程里的<strong>线程</strong>才是实际被调度到核心上执行的工作。<a class="cite" href="https://learn.microsoft.com/en-us/windows/win32/procthread/about-processes-and-threads">微软 · 进程与线程</a>
+<p class="lead">You can play, talk on voice chat and download updates because each program can request resources from Windows. The OS decides which memory a program can use, which core runs a thread next and which files a program may read or write.</p>
+<nav class="topic-links" aria-label="In this Windows chapter"><a href="#scheduling">Foreground and background</a> <a href="#affinity-priority">CPU affinity and priority</a> <a href="#process-lasso">Process Lasso example</a> <a href="#timer-resolution">Clocks and timer wake-ups</a> <a href="#irq">IRQs and interrupt affinity</a></nav>
+<h3>From pressing Power to launching a game</h3>
+<p>When power comes on, the motherboard's <strong>UEFI firmware</strong> initializes the hardware and finds the bootloader on the system drive. The bootloader loads the Windows <strong>kernel</strong>, which manages core system resources. <strong>Drivers</strong> let Windows work with specific graphics, network and storage controllers. Before you double-click it, a game is a program file on disk. Windows creates a <strong>process</strong> with a virtual address space and resources of its own. The <strong>threads</strong> inside it are what the scheduler actually runs on cores. <a class="cite" href="https://learn.microsoft.com/en-us/windows/win32/procthread/about-processes-and-threads">Microsoft · processes and threads</a>
 </p>
-<p>游戏保存进度时会调用系统的文件接口。Windows 检查访问权限，通过<strong>文件系统</strong>（系统盘常见 NTFS）把文件名、文件夹和文件内容组织起来，再由存储驱动发给设备。游戏运行中使用的地址则由系统和硬件映射到物理内存。内存吃紧时，Windows 可以回收缓存，也可把一部分不常用的已修改页面写入硬盘上的<strong>分页文件</strong>。要用时如果反复从硬盘调回，就容易出现长停顿。<a class="cite" href="https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/introduction-to-the-page-file">微软 · 分页文件</a>
+<p>When saving progress, the game calls a system file API. Windows checks permissions and uses a <strong>file system</strong> (typically NTFS for the system drive) to organize names, folders and contents. The storage driver passes requests to the device. The OS and hardware also map the game's virtual addresses to physical memory. Under pressure, Windows can reclaim caches and write less-used modified pages to a disk-backed <strong>page file</strong>. Repeatedly fetching needed pages from storage can produce long hitches. <a class="cite" href="https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/introduction-to-the-page-file">Microsoft · the page file</a>
 </p>
-<h3 id="scheduling">切回游戏时，前台和后台怎样分 CPU？</h3>
-<p>假设游戏主线程、语音解码和启动器更新同时想运行。Windows 从<strong>已就绪</strong>的线程里按优先级等条件挑选，给它执行时间。正在等磁盘或网络的线程会先让出核心。游戏窗口拿到前台或收到输入时，系统可临时提升相关线程的响应优先级。后台语音仍需要及时执行，更新程序也可能继续占用磁盘、网络和 CPU。<a class="cite" href="https://learn.microsoft.com/en-us/windows/win32/procthread/priority-boosts">微软 · 前台与输入引起的优先级提升</a>
+<h3 id="scheduling">What changes when the game returns to the foreground?</h3>
+<p>Suppose the game main thread, voice decoder and launcher updater all want CPU time. Windows selects from <strong>ready</strong> threads based on priority and other conditions. A thread waiting for storage or the network yields the core. Foreground activity or input can temporarily boost relevant threads for responsiveness. Background voice still needs prompt service, and the updater can continue using disk, network and CPU. <a class="cite" href="https://learn.microsoft.com/en-us/windows/win32/procthread/priority-boosts">Microsoft · foreground and input priority boosts</a>
 </p>
-<p>在支持的 Intel 大小核平台上，<strong>Thread Director</strong> 向 Windows 提供硬件提示。调度器综合线程优先级、服务质量要求、核心可用性和电源策略选择 P 核或 E 核。游戏里的工作线程也可能跑在 E 核，后台的紧急任务也可能用到 P 核。切出去后游戏稳定降到 30 FPS，还有一种常见原因是游戏自己启用了「后台帧率上限」。测实际游戏表现时，让游戏留在前台。<a class="cite" href="https://learn.microsoft.com/en-us/windows/win32/procthread/quality-of-service">微软 · 调度与服务质量</a><a class="cite" href="https://www.intel.com/content/www/us/en/support/articles/000091896/processors.html">Intel · 大小核分工</a>
+<p>On supported hybrid Intel platforms, <strong>Thread Director</strong> provides hardware hints. Windows considers thread priority, quality of service, core availability and power policy when choosing P-cores or E-cores. A game's workers may run on E-cores and urgent background work may use a P-core. A game that drops to exactly 30 FPS when unfocused may also have its own background frame cap. Keep the game in the foreground for comparisons. <a class="cite" href="https://learn.microsoft.com/en-us/windows/win32/procthread/quality-of-service">Microsoft · scheduling and quality of service</a> <a class="cite" href="https://www.intel.com/content/www/us/en/support/articles/000091896/processors.html">Intel · roles of P-cores and E-cores</a>
 </p>
-<p>看两个具体平台。14900K 和 285K 都有 P 核与 E 核，Intel Thread Director 向 Windows 提供运行特征等提示，由调度器决定线程放哪。9950X3D 的两组核心都用 Zen 5，调度还要考虑线程能就近用到哪一片 L3。<a href="#intel-hybrid">查看 Intel 两款的核心配置</a> · <a href="#multi-ccd">查看 9950X3D 两颗 CCD</a>
+<p>The 14900K and 285K both have P-cores and E-cores. Intel Thread Director supplies information about running threads, while Windows chooses placement. Both CCDs of the 9950X3D use Zen 5, but the scheduler must also consider which L3 is local to each thread. <a href="#intel-hybrid">Compare the two Intel core configurations</a> · <a href="#multi-ccd">See the 9950X3D's two CCDs</a>
 </p>
-<h3 id="affinity-priority">CPU 亲和性和优先级，一个管可去哪里，一个管谁先跑</h3>
-<p>假设游戏在前台，后台用 CPU 把上一局录像编码成视频。Windows 先看哪些线程已经<strong>就绪</strong>、可在哪些逻辑处理器上运行，再在有竞争的地方按<strong>线程调度优先级</strong>挑选。线程在等 GPU、磁盘或网络时，优先级再高也得等数据。一个程序的<strong>进程优先级类</strong>和线程在这个类里的相对级别共同给出基础优先级，系统还可能临时提升某些线程。Windows 常见的进程类从空闲、低于正常、正常、高于正常、高到实时。把编码器降一档改变它与游戏争用时的先后，游戏不会因此凭空多出一颗核心。<a class="cite" href="https://learn.microsoft.com/en-us/windows/win32/procthread/scheduling-priorities">微软 · 进程优先级类与线程优先级</a>
+<h3 id="affinity-priority">CPU affinity and priority govern placement and competition</h3>
+<p>Imagine playing in the foreground while a CPU encoder converts the previous match into a video. Windows considers which threads are <strong>ready</strong> and which logical processors they may use. Where they compete, it selects by <strong>thread scheduling priority</strong>. A high-priority thread waiting for the GPU, disk or network still needs its data. The <strong>process priority class</strong> and the thread's level within it determine base priority. Windows can temporarily boost certain threads. Common process classes are Idle, Below Normal, Normal, Above Normal, High and Realtime. Lowering the encoder changes its turn under contention. The number of cores stays fixed. <a class="cite" href="https://learn.microsoft.com/en-us/windows/win32/procthread/scheduling-priorities">Microsoft · process classes and thread priorities</a>
 </p>
-<p><strong>硬亲和性（CPU affinity）</strong>是一组允许使用的逻辑处理器。只给编码器两个位置，它的线程再多也只能竞争这两个位置，其他核空着也不能随便过去。<strong>CPU Sets</strong>能给 Windows 一个较软的位置偏好，当调度和电源管理需要时可有例外。若同时设了冲突的硬亲和性，硬限制仍要遵守。<a class="cite" href="https://learn.microsoft.com/en-us/windows/win32/procthread/cpu-sets">微软 · CPU Sets 与硬亲和性的优先关系</a>
+<p><strong>Hard CPU affinity</strong> defines the logical processors a thread may use. Give the encoder only two eligible processors and all its threads compete there, even if other cores are idle. <strong>CPU Sets</strong> can express softer placement preferences, with exceptions for scheduling and power management. A conflicting hard affinity restriction still applies. <a class="cite" href="https://learn.microsoft.com/en-us/windows/win32/procthread/cpu-sets">Microsoft · CPU Sets and hard affinity</a>
 </p>
-<h3 id="process-lasso">用 Process Lasso 看一局游戏和一个后台编码器</h3>
-<p>在 14900K 或 285K 上，打开 Process Lasso 的进程列表，可以找到游戏和正在做软件编码的进程。右键编码器，<b>CPU Priority</b> 调进程优先级类，<b>CPU Sets</b> 和 <b>CPU Affinity</b> 分别提供软偏好和硬限制。下面每行只改编码器的一种规则，游戏保持默认。图里抽取两个 P 核位置和两个 E 核位置，代表四个逻辑处理器，不对应某块主板的 CPU 0～3 编号。<a class="cite" href="https://bitsum.com/automation/">Bitsum · 进程右键菜单与 Current／Always</a>
+<h3 id="process-lasso">A game and a background encoder in Process Lasso</h3>
+<p>On a 14900K or 285K, find the game and software encoder in Process Lasso's process list. Right-click the encoder. <b>CPU Priority</b> changes its priority class. <b>CPU Sets</b> and <b>CPU Affinity</b> offer a soft preference and a hard limit respectively. Each row below changes only one encoder rule. The game keeps its defaults. The two P and two E positions represent four logical processors, independent of any board's CPU numbering. <a class="cite" href="https://bitsum.com/automation/">Bitsum · process menus, Current and Always</a>
 </p>
 <figure class="per-fig">
-<figcaption>如果四个位置都可由系统使用，编码线程能去哪里？</figcaption>
+<figcaption>With all four processors online, where may encoder threads go?</figcaption>
 <div class="table-wrap">
 <table class="lasso-table">
 <thead>
-<tr><th scope="col">编码器规则</th><th scope="col">P 核甲</th><th scope="col">P 核乙</th><th scope="col">E 核甲</th><th scope="col">E 核乙</th>
+<tr><th scope="col">Encoder rule</th><th scope="col">P-core A</th><th scope="col">P-core B</th><th scope="col">E-core A</th><th scope="col">E-core B</th>
 </tr>
 </thead>
 <tbody>
-<tr><th scope="row">优先级低于正常<br><small>Below normal</small></th><td>可用</td><td>可用</td><td>可用</td><td>可用</td>
+<tr><th scope="row">Below Normal priority<br><small>Below normal</small></th><td>Eligible</td><td>Eligible</td><td>Eligible</td><td>Eligible</td>
 </tr>
-<tr><th scope="row">CPU Sets 偏向 E 核</th><td>可例外</td><td>可例外</td><td class="preferred">优先</td><td class="preferred">优先</td>
+<tr><th scope="row">CPU Sets prefer E-cores</th><td>Exception</td><td>Exception</td><td class="preferred">Preferred</td><td class="preferred">Preferred</td>
 </tr>
-<tr><th scope="row">硬亲和性只勾 E 核</th><td class="excluded">禁用</td><td class="excluded">禁用</td><td>可用</td><td>可用</td>
+<tr><th scope="row">Hard affinity to E-cores</th><td class="excluded">Excluded</td><td class="excluded">Excluded</td><td>Eligible</td><td>Eligible</td>
 </tr>
 </tbody>
 </table>
 </div>
-<p class="note">第一行改变争用时的先后。若游戏线程都在等显卡，低优先级编码器仍能用空闲核心。第三行缩小运行范围，可能让编码时间延长。游戏进程的亲和性和设备的 IRQ 设置在这个例子里都没有改动。<a class="cite" href="https://bitsum.com/apps/process-lasso/docs/rules/cpu-affinities/">Bitsum · 硬亲和性</a><a class="cite" href="https://bitsum.com/apps/process-lasso/docs/rules/cpu-sets/">Bitsum · CPU Sets</a>
+<p class="note">The first row changes who goes first under contention. When game threads wait for the GPU, even a low-priority encoder can use idle cores. The last row limits placement and may extend encoding time. This example changes neither game affinity nor device IRQ settings. <a class="cite" href="https://bitsum.com/apps/process-lasso/docs/rules/cpu-affinities/">Bitsum · hard CPU affinity</a> <a class="cite" href="https://bitsum.com/apps/process-lasso/docs/rules/cpu-sets/">Bitsum · CPU Sets</a>
 </p>
 </figure>
-<p>想理解规则的作用，可以先看一次默认状态下的游戏帧时间和编码耗时，再单独试编码器的 <b>Current</b> 临时规则，重复同一段回放。<b>Always</b> 会在以后匹配到该进程时重新应用。<strong>ProBalance</strong> 则在满足负载等条件时暂时调低造成争用的后台进程优先级，压力过去后恢复，默认跳过前台进程。观察它的事件日志，能知道当时是否真的介入。若给游戏选「实时」，高优先级可运行线程反而可能挤压音频或输入相关工作。<a class="cite" href="https://bitsum.com/how-probalance-works/">Bitsum · ProBalance 的触发和恢复</a><a class="cite" href="https://learn.microsoft.com/en-us/windows/win32/procthread/scheduling-priorities">微软 · 高优先级与实时优先级的影响</a>
+<p>First record default game frame times and encoding duration, then replay the same section with a temporary encoder rule under <b>Current</b>. <b>Always</b> reapplies a rule when the matching process next runs. <strong>ProBalance</strong> can temporarily lower the priority of background processes causing contention when its conditions are met. It restores priority after the pressure passes and skips the foreground process by default. Its event log shows whether it intervened. Giving the game Realtime priority can crowd out audio or input work when high-priority threads are runnable. <a class="cite" href="https://bitsum.com/how-probalance-works/">Bitsum · when ProBalance intervenes and restores priority</a> <a class="cite" href="https://learn.microsoft.com/en-us/windows/win32/procthread/scheduling-priorities">Microsoft · high and realtime priority</a>
 </p>
 
-<h3 id="timer-resolution">系统时钟精度、计时器分辨率和线程唤醒，差别在哪？</h3>
-<p>游戏里的限帧器要回答两个不同的问题。<strong>现在过了多久？</strong> Windows 的高分辨率性能计数器 <b>QPC</b> 可以给一帧起点、终点分别打时间戳，两次相减得到计数差，再除以 QueryPerformanceFrequency 给出的每秒计数，才得到秒数。假如计数频率是 10 MHz，前后相差 100,000 个计数就是 10 ms。<strong>希望过多久再叫醒我？</strong> 游戏也可能设置计时器，让线程先休眠。在优化工具里看到的「1 ms」「0.5 ms」通常在说<strong>计时器分辨率</strong>。桌面时钟和网络校时关心的是系统日期时间是否准确，又是另一件事。QPC 通常可使用处理器的时间戳计数器 TSC，必要时系统也可选平台计时器。<a class="cite" href="https://learn.microsoft.com/en-us/windows/win32/sysinfo/acquiring-high-resolution-time-stamps">微软 · QPC、时间间隔和 UTC</a>
+<h3 id="timer-resolution">Clock accuracy, timer resolution and wake-up time</h3>
+<p>A game's frame limiter has two questions to answer. <strong>How much time has elapsed?</strong> Windows' high-resolution performance counter, <b>QPC</b>, timestamps frame start and finish. Subtract the counts and divide by the counts per second returned by QueryPerformanceFrequency. At a 10 MHz counter frequency, a difference of 100,000 counts equals 10 ms. <strong>When should I be woken?</strong> A game may set a timer and put a thread to sleep. The “1 ms” or “0.5 ms” in a tuning tool usually refers to <strong>timer resolution</strong>. The system clock and network time synchronization concern wall-clock accuracy. QPC commonly uses the processor's time-stamp counter (TSC), though Windows can choose a platform timer as needed. <a class="cite" href="https://learn.microsoft.com/en-us/windows/win32/sysinfo/acquiring-high-resolution-time-stamps">Microsoft · QPC, intervals and UTC</a>
 </p>
 <figure class="per-fig">
-<figcaption>同一个 5.2 ms 的到期目标，放在两条理想时间线上</figcaption>
+<figcaption>The same 5.2 ms deadline on two idealized timelines</figcaption>
 <div class="wake-plot">
-<div><b>粗刻度 15.625 ms</b><span class="wake-line" style="--spacing:97.65625%;--wake:97.65625%"><i></i><em></em></span><small>下一格 15.625 ms</small>
+<div><b>Coarse ticks · 15.625 ms</b><span class="wake-line" style="--spacing:97.65625%;--wake:97.65625%"><i></i><em></em></span><small>Next tick · 15.625 ms</small>
 </div>
-<div><b>细刻度 1 ms</b><span class="wake-line" style="--spacing:6.25%;--wake:37.5%"><i></i><em></em></span><small>下一格 6 ms</small>
+<div><b>Fine ticks · 1 ms</b><span class="wake-line" style="--spacing:6.25%;--wake:37.5%"><i></i><em></em></span><small>Next tick · 6 ms</small>
 </div>
 </div>
-<p class="note">假设两套定时器的刻度都从 0 ms 对齐，横轴只画 0～16 ms。橙线是 5.2 ms 的目标，蓝点是模型里目标后的第一个刻度。这组刻度是教学模型，Windows 没有承诺按图中的绝对时刻唤醒。实际计时器还会受接口、合并唤醒和负载影响。到期让线程<strong>就绪</strong>，调度器选中它才开始执行，所以即使请求 1 ms 也可能更晚醒。</p>
+<p class="note">Assume both tick grids align at 0 ms. The axis shows 0–16 ms. Orange marks the 5.2 ms target and blue the first subsequent tick. This teaching model makes no promise about absolute Windows wake times. The timer API, coalescing and load can affect the result. Expiry makes the thread <strong>ready</strong>. Execution begins when the scheduler selects it, so requesting 1 ms can still result in a later wake-up.</p>
 </figure>
-<p>Windows 的 <b>timeBeginPeriod</b> 可请求较细的周期性计时器分辨率。从 Windows 10 2004 起，文档把它作为与调用进程有关的请求，另一个工具显示 1 ms 并不能证明游戏得到了相同效果。Windows 11 对被完全遮挡、最小化等不可见或不可听的窗口进程也不保证维持较高分辨率。更频繁的唤醒可能增加耗电。它不会提高 QPC 的测量精度，也不会把 CPU 调度时间片、鼠标回报间隔或屏幕刷新率统一改成 1 ms。对会靠定时等待来限帧的游戏，观察的应是实际帧间隔和抖动。<a class="cite" href="https://learn.microsoft.com/en-us/windows/win32/api/timeapi/nf-timeapi-timebeginperiod">微软 · timeBeginPeriod 的版本行为、精度与能耗</a>
+<p>Windows' <b>timeBeginPeriod</b> can request a finer periodic timer resolution. Since Windows 10 version 2004 the documentation describes a per-calling-process effect. A separate tool reporting 1 ms does not establish the game's behavior. Windows 11 also does not guarantee higher resolution for a window-owning process that becomes fully occluded, minimized or otherwise invisible or inaudible. Frequent wakes can increase power usage. This request does not improve QPC accuracy or turn the scheduler quantum, mouse report interval and monitor refresh period into 1 ms. For a limiter using timed waits, measure frame intervals and jitter. <a class="cite" href="https://learn.microsoft.com/en-us/windows/win32/api/timeapi/nf-timeapi-timebeginperiod">Microsoft · timeBeginPeriod behavior, accuracy and power</a>
 </p>
 <details class="fold" id="irq">
-<summary>IRQ、中断亲和性和线程亲和性，各管哪一件事？</summary>
+<summary>What do IRQs, interrupt affinity and thread affinity control?</summary>
 <div class="inside">
-  <p><strong>IRQ（中断请求）</strong>让设备控制器能通知处理器「有事要处理」。例如网卡收到数据，或 USB 主控制器完成一组传输。Windows 会让驱动的<strong>中断服务例程 ISR</strong> 先确认事件、记录必要状态，再把较长的后续工作推迟到 <strong>DPC（延迟过程调用）</strong> 等阶段。一次鼠标上报与一次 CPU 中断之间未必一一对应。<a class="cite" href="https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/introduction-to-dpc-objects">微软 · ISR 与 DPC</a>
+  <p><strong>An interrupt request (IRQ)</strong> lets a device controller notify a processor that work needs attention, for example when a network packet arrives or a USB host controller finishes transfers. A driver's <strong>interrupt service routine (ISR)</strong> acknowledges the event and records essential state. Longer follow-up work can be deferred to a <strong>deferred procedure call (DPC)</strong> or a later stage. Mouse reports and CPU interrupts need not occur one for one. <a class="cite" href="https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/introduction-to-dpc-objects">Microsoft · ISRs and DPCs</a>
 </p>
-  <p><strong>中断亲和性（interrupt affinity）</strong>规定某个设备中断可以由哪些逻辑处理器服务。<strong>线程亲和性</strong>规定普通线程可以在哪些逻辑处理器上运行。两者影响不同的工作。让中断过度集中，反而可能让某个核心上的游戏线程等得更久。默认配置由系统和驱动协调。若怀疑中断工作抢时间，能支持这个判断的是停顿时刻对应的 ISR/DPC 记录，而单看一个 IRQ 编号无法推算输入延迟。<a class="cite" href="https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/interrupt-affinity-and-priority">微软 · 中断亲和性</a>
+  <p><strong>Interrupt affinity</strong> specifies which logical processors may service a device interrupt. <strong>Thread affinity</strong> specifies where an ordinary thread may run. Concentrating interrupts can make a game thread on one core wait longer. Windows and drivers coordinate the defaults. To test suspected interference, examine ISR/DPC activity at the time of a hitch. An IRQ number alone cannot tell you input latency. <a class="cite" href="https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/interrupt-affinity-and-priority">Microsoft · interrupt affinity</a>
 </p>
 </div>
 </details>

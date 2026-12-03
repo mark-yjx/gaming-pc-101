@@ -73,7 +73,7 @@ class RTState:
 
 def render_rt(v, status):
     im, d = base()
-    label(d, (15, 10), "键轴侧面", 17)
+    label(d, (15, 10), "Switch cross-section", 17)
     # Fixed board and guides, moving cap, stem, magnet and compressing return spring.
     box(d, (24, 91, 243, 201), "#e9eef2", "#acb8c6", 9, 2)
     box(d, (42, 101, 226, 198), "#fafbf9", "#c0cbd2", 5)
@@ -90,8 +90,8 @@ def render_rt(v, status):
     d.rectangle((25, 201, 243, 209), fill="#528d76")
     box(d, (112, 184, 153, 201), "#426c5a", "#385848", 2)
     label(d, (20, 217), "PCB", 15, teal)
-    label(d, (75, 217), "霍尔传感器", 15, teal)
-    label(d, (173, cap_y + 54), "磁铁", 14, "#874b2b")
+    label(d, (75, 217), "Hall sensor", 15, teal)
+    label(d, (173, cap_y + 54), "Magnet", 14, "#874b2b")
     d.line((164, cap_y + 62, 148, cap_y + 62), fill="#874b2b", width=1)
     x = 267
     ty = 65
@@ -104,14 +104,14 @@ def render_rt(v, status):
     d.polygon(((x - 2, yy), (x - 13, yy - 5), (x - 13, yy + 5)), fill=blue)
     label(d, (250, 177), "mm", 13, mute)
     d.line((301, 20, 301, 225), fill=stroke)
-    label(d, (320, 18), "同一键程，两种上报结果", 20)
-    label(d, (320, 53), f"当前按深  {v:.1f} mm", 18, blue)
-    label(d, (320, 92), "固定阈值", 17)
-    pill(d, (553, 87), "按下" if status[0] else "松开", status[0])
-    label(d, (320, 126), "压到 1.0 mm 触发，抬到 0.7 mm 复位", 15, mute)
-    label(d, (320, 166), "快速触发 RT", 17)
-    pill(d, (553, 161), "按下" if status[1] else "松开", status[1])
-    label(d, (320, 200), "首次 1.0 mm，此后按下 / 回抬 0.3 mm", 15, mute)
+    label(d, (320, 18), "One stroke, two reports", 20)
+    label(d, (320, 53), f"Current depth  {v:.1f} mm", 18, blue)
+    label(d, (320, 92), "Fixed thresholds", 17)
+    pill(d, (553, 87), "Down" if status[0] else "Up", status[0])
+    label(d, (320, 126), "Press at 1.0 mm. Reset at 0.7 mm.", 15, mute)
+    label(d, (320, 166), "Rapid Trigger", 17)
+    pill(d, (553, 161), "Down" if status[1] else "Up", status[1])
+    label(d, (320, 200), "First press at 1.0 mm, then 0.3 mm reversal.", 15, mute)
     return im
 
 
@@ -132,17 +132,17 @@ class DirectionState:
         elif down:
             self.last_pressed = None  # No ordering information at the same sample.
         if len(pressed) < 2:
-            single = next(iter(pressed), "无")
+            single = next(iter(pressed), "None")
             self.deeper = self.last_pressed = single if pressed else None
             return (single,) * 4
         if a != d:
             self.deeper = "A" if a > d else "D"
-        return ("A + D", self.deeper or "无", self.last_pressed or "无", "无")
+        return ("A + D", self.deeper or "None", self.last_pressed or "None", "None")
 
 
 def render_ad(a, b, reports):
     im, d = base()
-    label(d, (17, 10), "两颗方向键的按入深度", 17)
+    label(d, (17, 10), "A and D key travel", 17)
     for col, (key, v) in enumerate(zip(("A", "D"), (a, b))):
         x = 29 + col * 136
         box(d, (x, 61, x + 103, 183), "#edf0f1", "#b0bdca", 7, 2)
@@ -161,15 +161,15 @@ def render_ad(a, b, reports):
         label(d, (x + 43, yy + 14), key, 20, blue if key == "A" else teal, "mm")
         label(d, (x + 50, 205), f"{v:.1f} mm", 20, ink, "mm")
     d.line((300, 20, 300, 225), fill=stroke)
-    label(d, (320, 15), "电脑收到的方向", 19)
+    label(d, (320, 15), "Direction reported to the PC", 19)
     for j, (name, val) in enumerate(
         zip(
-            ("直接上报两键", "RS · 较深优先", "SOCD · 后按优先", "SOCD · 中立"), reports
+            ("Unfiltered keys", "RS · deeper key", "SOCD · last input", "SOCD · neutral"), reports
         )
     ):
         y = 51 + j * 44
         label(d, (320, y + 3), name, 17)
-        pill(d, (553, y), val, val != "无")
+        pill(d, (553, y), val, val != "None")
     return im
 
 
@@ -229,7 +229,7 @@ def main():
         "--font",
         required=True,
         type=Path,
-        help="local Simplified Chinese TrueType/OpenType font",
+        help="local TrueType/OpenType font with Latin characters",
     )
     args = parser.parse_args()
     fontfile = str(args.font.resolve())

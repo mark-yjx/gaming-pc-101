@@ -1,172 +1,172 @@
-<section class="chapter" id="display" data-nav="外设 · 显示器" aria-labelledby="display-title">
+<section class="chapter" id="display" data-nav="Displays" aria-labelledby="display-title">
 <header class="chap-head"><span class="chapno" aria-hidden="true">@@NUMBER@@</span>
-<h2 class="title" id="display-title">显示器怎样把一帧变成光</h2>
+<h2 class="title" id="display-title">How a monitor turns a frame into light</h2>
 </header>
-<p class="lead">在竞技游戏里横移视角，远处的路牌静止时字字清楚，一转身却糊成一片。把游戏暂停，暗巷里的黑又像蒙了一层灰。前一个现象要沿着时间看，后一个要顺着光去找。显示器正好把这两件事接在一起。</p>
-<nav class="topic-links" aria-label="显示器章节内导航"><a href="#panel-types">五种面板</a><a href="#screen-pixels">分辨率</a><a href="#screen-color">色彩与亮度</a><a href="#aperture">开口率</a><a href="#screen-motion">刷新与灰阶响应</a><a href="#screen-strobe">TN、DyAc 与 ELMB</a><a href="#gsync">硬 G、软 G 与 FreeSync</a></nav>
-<h3 id="panel-types">从一扇亮窗和旁边的黑夜，认出五种屏幕</h3>
+<p class="lead">Strafe in a shooter and a sign that was perfectly legible at rest may blur. Pause in a dark alley and the blacks may look gray. To understand the first effect, follow what happens over time. For the second, follow the light.</p>
+<nav class="topic-links" aria-label="In this display chapter"><a href="#panel-types">Five display technologies</a> <a href="#screen-pixels">Resolution</a> <a href="#screen-color">Color and brightness</a> <a href="#aperture">Aperture ratio</a> <a href="#screen-motion">Refresh and gray-to-gray response</a> <a href="#screen-strobe">TN, DyAc and ELMB</a> <a href="#gsync">Native G-SYNC, Compatible and FreeSync</a></nav>
+<h3 id="panel-types">Five screens showing a bright window beside a dark night</h3>
 <figure class="per-fig">
-<figcaption>同一个亮点，光分别从哪里来？</figcaption>
+<figcaption>Where does the light for the same bright point originate?</figcaption>
 <div class="light-paths">
-<div><b>LCD</b><span>背光发白光</span><i aria-hidden="true">→</i><span>液晶与偏光片调光</span><i aria-hidden="true">→</i><span>彩色滤光片</span>
+<div><b>LCD</b><span>Backlight produces white light</span><i aria-hidden="true">→</i><span>Liquid crystals and polarizers modulate light</span><i aria-hidden="true">→</i><span>Color filters</span>
 </div>
-<div><b>OLED</b><span>电流驱动像素内的有机发光层</span><i aria-hidden="true">→</i><span>各位置独立发光</span>
+<div><b>OLED</b><span>Current drives organic emitters within the pixels</span><i aria-hidden="true">→</i><span>Each location emits its own light</span>
 </div>
-<div><b>CRT</b><span>电子枪发射电子束</span><i aria-hidden="true">→</i><span>逐行扫过荧光粉</span><i aria-hidden="true">→</i><span>发光后衰减</span>
+<div><b>CRT</b><span>Electron gun produces a beam</span><i aria-hidden="true">→</i><span>Beam scans phosphors line by line</span><i aria-hidden="true">→</i><span>Light decays after excitation</span>
 </div>
 </div>
-<p class="note">LCD 这一行按光路功能简化。TN、IPS、VA 都在中间那一步用液晶调节通光量。</p>
+<p class="note">The LCD row simplifies the optical functions. TN, IPS and VA use liquid crystals in the middle stage to regulate transmission.</p>
 </figure>
 <div class="table-wrap">
 <table>
 <thead>
-<tr><th scope="col">面板</th><th scope="col">黑怎么来，动起来看哪里</th>
+<tr><th scope="col">Panel</th><th scope="col">How it makes black and what to watch in motion</th>
 </tr>
 </thead>
 <tbody>
-<tr><th scope="row">OLED<br>有机发光二极管</th><td>显示纯黑时，对应像素可关闭。暗巷旁的小灯可以单独亮起来。像素转变通常很快，低帧率横移时仍会看到画面逐帧跳动或跟踪模糊。长时间反复显示固定的高亮 HUD，也要考虑不同区域的累积老化。<a class="cite" href="https://www.lg.com/cac/support/products/documents/OLED55B3PSA.pdf#page=11">LG · OLED 固定画面与面板保护</a></td>
+<tr><th scope="row">OLED<br>Organic light-emitting diode</th><td>Pixels can switch off for pure black. A small lamp beside a dark alley can light independently. Pixel transitions are typically fast, although a low-frame-rate pan can still judder or blur during eye tracking. Repeatedly showing a fixed bright HUD can also produce uneven cumulative aging. <a class="cite" href="https://www.lg.com/cac/support/products/documents/OLED55B3PSA.pdf#page=11">LG · static images and OLED panel care</a></td>
 </tr>
-<tr><th scope="row">IPS<br>平面转换</th><td>液晶分子主要在面板平面内旋转。侧看时色调通常较稳定，适合看一整片天空的渐变。许多传统 IPS 在暗房里黑位偏亮，边角可能随视角出现泛白。分区背光会改变实际暗场表现。</td>
+<tr><th scope="row">IPS<br>In-plane switching</th><td>Liquid crystals rotate mainly in the panel's plane. Color generally stays more consistent off-axis, useful for a broad sky gradient. Many conventional IPS panels have elevated blacks in a dark room and angle-dependent corner glow. Local dimming can change dark-scene behavior.</td>
 </tr>
-<tr><th scope="row">TN<br>扭曲向列</th><td>电压改变液晶分子的扭转状态和透光量。竞技 Fast TN 能兼顾高刷新率与快速灰阶转换。上下移动头部时，中间调和暗部的变化往往更明显。</td>
+<tr><th scope="row">TN<br>Twisted nematic</th><td>Voltage changes the twist and light transmission of the liquid crystals. Competitive Fast TN panels can combine high refresh with quick gray transitions. Moving your head vertically often produces more noticeable changes in midtones and shadows.</td>
 </tr>
-<tr><th scope="row">VA<br>垂直配向</th><td>液晶在暗态下接近垂直排列，通常能更好地遮住背光，原生对比度较高。一些型号的深灰转换较慢，黑墙旁的亮招牌横移时会拖出暗尾。快 VA 的实测表现可差很多。</td>
+<tr><th scope="row">VA<br>Vertical alignment</th><td>Crystals align nearly vertically in the dark state and can block the backlight well, often giving high native contrast. Some models have slow dark transitions, leaving dark trails as a bright sign moves past a black wall. Fast VA implementations can measure quite differently.</td>
 </tr>
-<tr><th scope="row">CRT<br>阴极射线管</th><td>老式桌面显像管用电子束按行扫描，在荧光层上激起短暂的光。眼睛追运动目标时，同一位置的发光时间较短，轮廓可以很利落。低刷新率下闪烁也容易察觉，管身则需要给电子束留出很深的空间。</td>
+<tr><th scope="row">CRT<br>Cathode-ray tube</th><td>A desktop CRT scans phosphors line by line with an electron beam, producing brief pulses of light. Short emission at each location can make tracked targets look crisp. Flicker may become obvious at low refresh rates, and the electron beam needs a deep enclosure.</td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>商家写的 <b>Mini LED</b> 通常描述 LCD 的背光。背光可分区调亮或调暗，一个区会覆盖许多像素，在黑底白字周围可能出现光晕。再看规格里的 IPS 或 VA，才知道前面的液晶层怎样工作。<a class="cite" href="https://www.benq.com/en-us/knowledge-center/knowledge/how-to-choose-between-tn-va-and-ips-panels-for-the-games-you-play.html">明基 · 三类液晶面板</a><a class="cite" href="https://www.rtings.com/monitor/learn/led-vs-oled">RTINGS · LCD 与 OLED 实测</a><a class="cite" href="https://www.cs.uic.edu/~jbell/CourseNotes/ComputerGraphics/VectorVsRaster.html">伊利诺伊大学芝加哥分校 · CRT 光栅扫描</a>
+<p>A seller's label of <b>Mini LED</b> usually refers to an LCD backlight. Local dimming zones brighten or dim groups of pixels, potentially creating halos around white text on black. Look for IPS or VA separately to identify how the liquid-crystal layer works. <a class="cite" href="https://www.benq.com/en-us/knowledge-center/knowledge/how-to-choose-between-tn-va-and-ips-panels-for-the-games-you-play.html">BenQ · three LCD panel types</a> <a class="cite" href="https://www.rtings.com/monitor/learn/led-vs-oled">RTINGS · LCD and OLED measurements</a> <a class="cite" href="https://www.cs.uic.edu/~jbell/CourseNotes/ComputerGraphics/VectorVsRaster.html">University of Illinois Chicago · CRT raster scanning</a>
 </p>
-<h3 id="screen-pixels">同是 27 英寸，1080p、1440p 和 4K 差在哪里？</h3>
+<h3 id="screen-pixels">At 27 inches, how do 1080p, 1440p and 4K compare?</h3>
 <div class="table-wrap">
 <table>
-<caption>都以 27 英寸、16∶9 的平面屏为例。PPI 表示每英寸像素数，用像素网格的对角长度除以屏幕对角线的英寸数就能算出。</caption>
+<caption>Assume a flat, 27-inch, 16:9 screen each time. Pixels per inch (PPI) is the pixel grid's diagonal length divided by the screen diagonal in inches.</caption>
 <thead>
-<tr><th scope="col">原生分辨率</th><th scope="col">每帧像素数</th><th scope="col">像素密度</th>
+<tr><th scope="col">Native resolution</th><th scope="col">Pixels per frame</th><th scope="col">Pixel density</th>
 </tr>
 </thead>
 <tbody>
-<tr><th scope="row">1920 × 1080</th><td>约 207 万</td><td>约 82 PPI</td>
+<tr><th scope="row">1920 × 1080</th><td>About 2.07 million</td><td>About 82 PPI</td>
 </tr>
-<tr><th scope="row">2560 × 1440</th><td>约 369 万</td><td>约 109 PPI</td>
+<tr><th scope="row">2560 × 1440</th><td>About 3.69 million</td><td>About 109 PPI</td>
 </tr>
-<tr><th scope="row">3840 × 2160</th><td>约 829 万</td><td>约 163 PPI</td>
+<tr><th scope="row">3840 × 2160</th><td>About 8.29 million</td><td>About 163 PPI</td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>坐在相同距离，较密的网格能把斜线、远处轮廓和小字分得更细。4K 的横、纵像素都是 1080p 的两倍，因此每帧有四倍像素。如果游戏用 DLSS 从较低的内部分辨率重建，屏幕仍然可以收到并显示原生 4K 信号。<a class="jump" href="#resolution">用铁丝网对照内部渲染和输出分辨率</a>
+<p>At the same distance, a denser grid resolves finer diagonals, distant silhouettes and small text. 4K doubles both dimensions of 1080p, giving four times the pixels per frame. A game can reconstruct from a lower internal resolution with DLSS and still send a native 4K signal to the screen. <a class="jump" href="#resolution">Compare internal and output resolution on a wire fence</a>
 </p>
-<h3 id="screen-color">一片晚霞，分别看色域、位深、准确度和亮度</h3>
-<p><strong>色域</strong>描述能显示到哪些颜色，例如覆盖多少 sRGB 或 DCI-P3。<strong>色深</strong>决定每个通道能编码多少级，8-bit 有 256 级，10-bit 有 1024 级。<strong>色准</strong>问的是游戏要求的那种橙，实际显示偏了多少，评测常用 ΔE 表示色差。广色域屏若把普通 sRGB 内容直接拉伸到整个原生色域，人脸也可能红过头。内容、系统色彩管理和显示模式要对得上。<a class="cite" href="https://www.eizo.com/library/basics/lcd_monitor_color_gamut/">艺卓 · 色域</a><a class="cite" href="https://www.eizo.com/library/basics/maximum_display_colors/">艺卓 · 位深与显示色数</a>
+<h3 id="screen-color">Reading a sunset through gamut, bit depth, accuracy and brightness</h3>
+<p><strong>Color gamut</strong> describes which colors a screen can reproduce, often as coverage of sRGB or DCI-P3. <strong>Bit depth</strong> sets how many levels a channel can encode. Eight bits give 256, ten give 1,024. <strong>Color accuracy</strong> asks how closely the displayed orange matches the requested one. Reviews often use ΔE for color difference. A wide-gamut screen that stretches ordinary sRGB content to its native gamut may make faces too red. Content, OS color management and monitor mode need to agree. <a class="cite" href="https://www.eizo.com/library/basics/lcd_monitor_color_gamut/">EIZO · color gamut</a> <a class="cite" href="https://www.eizo.com/library/basics/maximum_display_colors/">EIZO · bit depth and displayable colors</a>
 </p>
 <figure class="per-fig">
-<figcaption>盯住渐变中相邻两块的边界</figcaption>
-<div class="tone-row"><b>4 级示意</b><span class="tonestrip tone4" aria-hidden="true"></span>
+<figcaption>Look at boundaries between adjacent levels in the gradient</figcaption>
+<div class="tone-row"><b>4 levels</b><span class="tonestrip tone4" aria-hidden="true"></span>
 </div>
-<div class="tone-row"><b>32 级示意</b><span class="tonestrip tone32" aria-hidden="true"></span>
+<div class="tone-row"><b>32 levels</b><span class="tonestrip tone32" aria-hidden="true"></span>
 </div>
-<p class="note">两条色带起点和终点相同，只改变中间可用的级数。这里把分段故意放大，方便在普通屏上观察。</p>
+<p class="note">The two strips share endpoints and differ only in the available intermediate levels. The steps are deliberately exaggerated for visibility.</p>
 </figure>
-<p><strong>亮度</strong>的单位 nit（尼特）就是 cd/m²。一盏路灯的小片高光短时能到 1000 nit，和整片雪地能持续多亮，是两种测试。读 HDR 规格时看亮窗面积、持续时间和黑位。假设同一测法下白为 300 cd/m²、黑为 0.30 cd/m²，对比度就是 1000∶1。暗室里看星空会留意黑位，白天靠窗则更容易注意环境反光和大面积亮度。<a class="cite" href="https://displayhdr.org/performance-criteria/">VESA DisplayHDR · 亮窗、全屏亮度与黑位测试</a>
+<p><strong>Luminance</strong> is measured in nits, equivalent to cd/m². Briefly reaching 1,000 nits on a small street-lamp highlight differs from sustaining brightness over a whole snowfield. Look at HDR test-window size, duration and black level. Under one method, white at 300 cd/m² and black at 0.30 cd/m² yields 1000:1 contrast. Black level matters in a dark starfield, while reflections and large-area brightness stand out near a sunny window. <a class="cite" href="https://displayhdr.org/performance-criteria/">VESA DisplayHDR · window, full-screen and black-level tests</a>
 </p>
-<h3 id="aperture">LCD 开口率，量的是一格像素里有多大面积能透光</h3>
+<h3 id="aperture">LCD aperture ratio measures how much of a pixel transmits light</h3>
 <figure class="per-fig">
-<figcaption>把一个子像素的面积假设成 100 小格</figcaption>
+<figcaption>Represent one subpixel's area with 100 squares</figcaption>
 <div class="ap-pair">
-<div><span class="ap-grid" style="--opening:60%" aria-hidden="true"></span><b>60 格透光 · 开口率 60%</b>
+<div><span class="ap-grid" style="--opening:60%" aria-hidden="true"></span><b>60 transmitting squares · 60% aperture</b>
 </div>
-<div><span class="ap-grid" style="--opening:80%" aria-hidden="true"></span><b>80 格透光 · 开口率 80%</b>
+<div><span class="ap-grid" style="--opening:80%" aria-hidden="true"></span><b>80 transmitting squares · 80% aperture</b>
 </div>
 </div>
-<p class="note">浅色是可透光窗口，深色代表遮光区域。以相同总面积比较，实际像素的形状、走线会更复杂。</p>
+<p class="note">Light squares transmit light. Dark squares represent masked areas. Both cells have the same total area. Real subpixels and wiring have more complex shapes.</p>
 </figure>
-<p>薄膜晶体管（TFT）、走线和遮光黑矩阵会占掉一部分面积。<strong>开口率 = 有效透光面积 ÷ 单元总面积</strong>。背光强度和其余光学条件相同时，更高开口率通常有助于让更多光通过。最终亮度还取决于背光、偏光片、滤色片等。分辨率数的是总共有多少格，开口率量的是每一格内部，两者可以独立变化。<a class="cite" href="https://corporate.jp.sharp/rd/journal-85/pdf/85-08.pdf#page=2">夏普 · 像素透过区域示意</a>
+<p>Thin-film transistors (TFTs), wiring and the black matrix occupy part of each cell. <strong>Aperture ratio = effective transmitting area ÷ total cell area</strong>. With the same backlight and optical conditions, a higher ratio usually lets more light through. Final luminance also depends on the backlight, polarizers and color filters. Resolution counts cells, while aperture ratio measures the transmitting part inside each cell. <a class="cite" href="https://corporate.jp.sharp/rd/journal-85/pdf/85-08.pdf#page=2">Sharp · pixel transmission area</a>
 </p>
-<h3 id="screen-motion">刷新率、灰阶响应时间、持续发光，各量哪一段？</h3>
-<p><b>刷新率（Hz）</b>是屏幕每秒能刷新几次。60 Hz 每次相隔 16.67 ms，144 Hz 为 6.94 ms，240 Hz 为 4.17 ms。游戏侧可以分别数引擎画出的基础帧和包含生成帧在内的不同画面。若每秒只有 60 张不同的画面，固定 240 Hz 的屏幕可以重复显示每张。若想每次刷新都看到一张新画面，屏幕端还得及时收到它。<a class="jump" href="#frame-counts">同一个例子里的 60 帧、120 帧和 240 Hz</a></p>
-<p><b>灰阶响应时间（GtG）</b>量的是像素收到新目标后，亮度从一个灰阶变到另一个灰阶要多久。例如 240 Hz 屏幕每 4.17 ms 就可能收到新目标，某个深灰转换若要 6 ms，就会侵占下一帧，在移动边缘留下前一状态的踪迹。规格写的最快 1 ms 只代表特定转换和测试条件。LCD 的 <b>Overdrive（过驱）</b>用更积极的驱动电压催快转换，过猛则会越过目标亮度，出现亮边或反色鬼影。读响应时间评测要同时看多组转换、刷新率和过冲。<a class="cite" href="https://www.rtings.com/monitor/tests/motion/motion-blur-and-response-time">RTINGS · 灰阶转换与追拍测试</a>
+<h3 id="screen-motion">Refresh rate, gray-to-gray response and persistence</h3>
+<p><b>Refresh rate (Hz)</b> counts how often the display can refresh. Intervals are 16.67 ms at 60 Hz, 6.94 ms at 144 Hz and 4.17 ms at 240 Hz. On the game side, count base rendered frames and distinct images including generated frames separately. A fixed 240 Hz screen can repeat each of 60 unique images. For a new image at every refresh it must receive one in time. <a class="jump" href="#frame-counts">60 rendered frames, 120 displayed frames and 240 Hz</a></p>
+<p><b>Gray-to-gray response time (GtG)</b> measures how long a pixel takes to transition between specified gray levels after receiving a new target. At 240 Hz a new target can arrive every 4.17 ms. A 6 ms dark transition can spill into the next frame and leave a trace. An advertised fastest 1 ms covers specific transitions and conditions. LCD <b>overdrive</b> uses more aggressive drive voltages to accelerate transitions. Excessive overdrive overshoots the target and can cause bright fringes or inverse ghosting. Compare multiple transitions, refresh rates and overshoot in reviews. <a class="cite" href="https://www.rtings.com/monitor/tests/motion/motion-blur-and-response-time">RTINGS · gray-to-gray transitions and pursuit tests</a>
 </p>
 <div class="lab" id="display-motion-lab">
 <div class="lab-top">
-<h4>同一个目标以 960 像素/秒横移，眼睛一直追着它</h4>
+<h4>Track a target moving at 960 pixels per second</h4>
 </div>
-<p class="note">假设每次刷新都有一张新帧、像素瞬间变色。固定观察一个像素，用静止的时间条表示发光，网页本身不会闪烁。</p>
+<p class="note">Assume a new frame every refresh and instantaneous pixel transitions. The static timeline shows emission from one pixel. The page itself does not flash.</p>
 <div class="dualselect">
-<div id="screen-rate-controls"><b>刷新率</b>
-<div class="controls" role="group" aria-label="显示器刷新率" aria-controls="screen-motion-output"><button type="button" data-hz="60" aria-pressed="false">60 Hz</button><button type="button" data-hz="144" aria-pressed="false">144 Hz</button><button type="button" data-hz="240" aria-pressed="true">240 Hz</button><button type="button" data-hz="360" aria-pressed="false">360 Hz</button>
+<div id="screen-rate-controls"><b>Refresh rate</b>
+<div class="controls" role="group" aria-label="Monitor refresh rate" aria-controls="screen-motion-output"><button type="button" data-hz="60" aria-pressed="false">60 Hz</button><button type="button" data-hz="144" aria-pressed="false">144 Hz</button><button type="button" data-hz="240" aria-pressed="true">240 Hz</button><button type="button" data-hz="360" aria-pressed="false">360 Hz</button>
 </div>
 </div>
-<div id="screen-light-controls"><b>同一像素的发光方式</b>
-<div class="controls" role="group" aria-label="发光方式" aria-controls="screen-motion-output"><button type="button" data-light="hold" aria-pressed="true">整帧点亮</button><button type="button" data-light="pulse" aria-pressed="false">每帧短亮 1 ms</button>
+<div id="screen-light-controls"><b>Emission pattern of one pixel</b>
+<div class="controls" role="group" aria-label="Light emission" aria-controls="screen-motion-output"><button type="button" data-light="hold" aria-pressed="true">Lit for the whole frame</button><button type="button" data-light="pulse" aria-pressed="false">1 ms pulse per frame</button>
 </div>
 </div>
 </div>
 <div id="screen-motion-output">
 <div class="light-ruler" aria-hidden="true"><span></span>
 </div>
-<div class="per-scale"><span>0 ms</span><span>青绿＝亮，竖线＝新一帧</span><span>16.67 ms</span>
+<div class="per-scale"><span>0 ms</span><span>Green = lit · vertical line = new frame</span><span>16.67 ms</span>
 </div>
-<p class="result" aria-live="polite">240 Hz · 每帧 4.17 ms · 发光 4.17 ms · 理想追视模糊宽度约 4.00 像素</p>
+<p class="result" aria-live="polite">240 Hz · 4.17 ms per frame · lit for 4.17 ms · ideal tracking blur ≈ 4.00 pixels</p>
 </div>
-<p class="note">眼睛连续移动，屏幕把一帧的位置保持一段时间。模糊宽度近似等于移动速度 × 发光持续时间。60 Hz 整帧点亮约 16 像素，240 Hz 约 4 像素，每帧短亮 1 ms 约 0.96 像素。MPRT 描述运动画面的响应，受可见持续时间等因素影响，与 GtG 可有很大差异。此图是理想模型。</p>
+<p class="note">Your eyes move continuously while the display holds one position. Approximate tracking blur equals movement speed × visible duration. Full-frame emission gives about 16 pixels at 60 Hz and 4 at 240 Hz. A 1 ms pulse gives about 0.96 pixels. Moving picture response time (MPRT) reflects motion behavior including visible persistence, so it can differ greatly from GtG. This is an idealized model.</p>
 </div>
-<h3 id="screen-strobe">为什么竞技 FPS 里，很多人把 Fast TN 当成首选？</h3>
-<p>在《CS2》里横拉视角时，你要辨认移动中的头肩轮廓。竞技 Fast TN 整机常把<strong>高刷新率、能跟上刷新窗口的灰阶转换、调好时序的背光频闪</strong>放在一起。以 600 Hz 为例，每帧只有约 1.67 ms。若游戏持续输出足够多的新帧、液晶及时转到目标灰阶，背光再在合适时刻短亮，眼睛追着人移动时，就能少看到一截旧轮廓。正面坐着看时，玩家也更容易接受 TN 的上下视角取舍。</p>
-<p>把条件换一下，答案也会变。游戏只有 100 FPS 时，600 Hz 不会凭空产生另外 500 个敌人位置。相同刷新率、都用整帧点亮时，OLED 的快速像素转换也很有优势。看<strong>同刷新率、同频闪状态的追拍图</strong>，再看开了频闪的结果，才知道优势来自面板、刷新率还是背光。CRT 扫到后短暂发光的做法，也解释了为什么现代电竞 LCD 要费功夫控制背光时机。<a class="cite" href="https://www.rtings.com/monitor/learn/ips-vs-tn">RTINGS · IPS 与 TN 的实测对比</a><a class="cite" href="https://www.rtings.com/monitor/learn/research/pursuit-photo">RTINGS · 如何拍下追踪中的轮廓</a>
+<h3 id="screen-strobe">Why is Fast TN a favorite for competitive shooters?</h3>
+<p>When panning in CS2, you want to identify a moving head and shoulder. Competitive Fast TN monitors often combine <strong>high refresh, transitions that fit the refresh window, and a well-timed strobed backlight</strong>. At 600 Hz a frame lasts only about 1.67 ms. With enough new game frames, pixels close to their intended gray level and a well-timed brief flash, your eyes see less of the old outline while tracking. A player sitting straight ahead may accept TN's vertical viewing-angle trade-off.</p>
+<p>The conditions matter. A game at 100 FPS supplies 100 different positions per second to a 600 Hz monitor. At equal refresh with both screens using sample-and-hold, OLED's fast transitions also help. Compare <strong>pursuit photos at matched refresh and strobe settings</strong>, then inspect results with strobing enabled. This reveals what comes from panel response, refresh or backlight timing. A CRT's brief emission after the beam passes also helps explain the attraction of controlling a modern LCD backlight. <a class="cite" href="https://www.rtings.com/monitor/learn/ips-vs-tn">RTINGS · measured IPS and TN comparisons</a> <a class="cite" href="https://www.rtings.com/monitor/learn/research/pursuit-photo">RTINGS · photographing a tracked moving edge</a>
 </p>
 <div class="table-wrap">
 <table>
 <thead>
-<tr><th scope="col">菜单与机型</th><th scope="col">它控制什么，和 VRR 怎么搭配</th>
+<tr><th scope="col">Feature and model</th><th scope="col">What it controls and whether it works with VRR</th>
 </tr>
 </thead>
 <tbody>
-<tr><th scope="row">卓威 DyAc / DyAc⁺ / DyAc 2 / DyAc 3</th><td>前两者采用单背光方案，DyAc 2 采用双背光，DyAc 3 改为直下式背光来控制运动轮廓。<b>XL2586X+</b> 是 600 Hz、搭载 <b>DyAc 2</b> 的型号，加号属于型号名。<b>XQ2566X</b> 是 1440p、360 Hz、<b>DyAc 3</b>。卓威说明这些 DyAc 模式与 VRR 互斥。<a class="cite" href="https://zowie.benq.com/en-ap/knowledge/monitor/what-is-dyac.html">卓威 · 各代原理与兼容性</a><a class="cite" href="https://zowiegear.benq.com/zh-cn/monitor/xl2586x-plus.html">XL2586X+</a><a class="cite" href="https://zowie.benq.com/en-ap/monitor/xq2566x.html">XQ2566X 与 DyAc 3</a></td>
+<tr><th scope="row">ZOWIE DyAc / DyAc⁺ / DyAc 2 / DyAc 3</th><td>The first two use a single-backlight design, DyAc 2 uses dual backlights and DyAc 3 uses a direct-lit design to control motion clarity. <b>XL2586X+</b> is a 600 Hz model with <b>DyAc 2</b>. The plus sign belongs to the model name. <b>XQ2566X</b> is a 1440p, 360 Hz model with <b>DyAc 3</b>. ZOWIE specifies mutual exclusion between these DyAc modes and VRR. <a class="cite" href="https://zowie.benq.com/en-ap/knowledge/monitor/what-is-dyac.html">ZOWIE · generations and compatibility</a> <a class="cite" href="https://zowie.benq.com/en-us/monitor/xl2586x-plus.html">XL2586X+</a> <a class="cite" href="https://zowie.benq.com/en-ap/monitor/xq2566x.html">XQ2566X and DyAc 3</a></td>
 </tr>
-<tr><th scope="row">华硕 ELMB 2 / ELMB Sync</th><td>以 <b>XG248QSG Ace</b> 为例，ELMB 2 用两条 LED 灯条和十个背光区控制闪亮时机。该机手册要求在支持的固定刷新率下关闭 VRR 才能开 ELMB 2。另一个菜单 <b>ELMB Sync</b> 支持在开启 VRR 时使用。认准完整菜单名和具体型号。<a class="cite" href="https://rog.asus.com/monitors/23-to-24-5-inches/rog-strix-xg248qsg-ace/">华硕 · ELMB 2 背光设计</a><a class="cite" href="https://gzhls.at/blob/ldb/a/8/6/f/71a3bfb5562c06ea3aed5b279198c887956f.pdf#page=18">华硕 · 该机手册 3-2 至 3-3 页</a></td>
+<tr><th scope="row">ASUS ELMB 2 / ELMB Sync</th><td>Take the <b>XG248QSG Ace</b> as an example. ELMB 2 uses two LED strips and ten backlight zones to time flashes. Its manual requires disabling VRR at supported fixed refresh rates for ELMB 2. A separate option, <b>ELMB Sync</b>, works with VRR. Match the full menu name to the monitor model. <a class="cite" href="https://rog.asus.com/monitors/23-to-24-5-inches/rog-strix-xg248qsg-ace/">ASUS · ELMB 2 backlight design</a> <a class="cite" href="https://gzhls.at/blob/ldb/a/8/6/f/71a3bfb5562c06ea3aed5b279198c887956f.pdf#page=18">ASUS · manual, pages 3-2 to 3-3</a></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>频闪缩短一帧的可见时间，平均亮度可能下降。背光亮起时若有些行还在换色，就可能同时看到两个轮廓，俗称频闪串扰。帧率远低于频闪频率时，重复亮出同一张画面也会产生重影。它们都发生在屏幕端。游戏里打开的动态模糊已经画进帧里，仍要从游戏菜单调整。<a class="jump" href="#effects">回看游戏里的动态模糊</a>
+<p>Strobing shortens visibility per frame and may reduce average brightness. If some rows are still transitioning when the backlight flashes, two outlines can appear, called strobe crosstalk. When FPS is far below the strobe rate, repeated flashes of the same image can also create duplicate outlines. In-game motion blur is already present in the delivered frame and must be adjusted in the game. <a class="jump" href="#effects">Revisit in-game motion blur</a>
 </p>
-<h3 id="vrr">G-SYNC 和 AMD FreeSync，怎样让屏幕等这一帧？</h3>
-<p>固定刷新时，屏幕按自己的时钟逐行扫描。画面扫到一半就换显存里的帧，上下两段可能来自不同时间，转身时会看到横向<strong>撕裂</strong>。开启垂直同步（V-Sync）后，交付可以等到合适的刷新边界，代价可能是等待或重复上一帧。<strong>可变刷新率（VRR）</strong>允许屏幕在支持范围内调整下次刷新的开始时刻，跟上帧完成的节奏。</p>
+<h3 id="vrr">How do G-SYNC and AMD FreeSync let the screen wait for a frame?</h3>
+<p>At fixed refresh, the display scans rows on its own clock. Switching the source frame midway can show two moments on one scan, causing horizontal <strong>tearing</strong> when you turn. Vertical synchronization (V-Sync) can align presentation with refresh boundaries, possibly adding a wait or repeating a previous frame. <strong>Variable refresh rate (VRR)</strong> lets the display vary the start of its next refresh within a supported range to follow frame completion.</p>
 <figure class="per-fig timing-tiles">
-<figcaption>同四张游戏帧，若分别在 0、10、18、30 ms 准备好</figcaption>
-<div class="time-row"><b>显卡交帧</b><span class="sr-only">A、B、C、D 分别在 0、10、18、30 毫秒就绪。</span><span aria-hidden="true" class="rail ready"><span title="0.00 ms · A" class="tick-frame" style="left:0.000%">A</span><span title="10.00 ms · B" class="tick-frame" style="left:27.778%">B</span><span title="18.00 ms · C" class="tick-frame" style="left:50.000%">C</span><span title="30.00 ms · D" class="tick-frame" style="left:83.333%">D</span></span>
+<figcaption>Four game frames become ready at 0, 10, 18 and 30 ms</figcaption>
+<div class="time-row"><b>GPU frames</b><span class="sr-only">A, B, C and D are ready at 0, 10, 18 and 30 ms respectively.</span><span aria-hidden="true" class="rail ready"><span title="0.00 ms · A" class="tick-frame" style="left:0.000%">A</span><span title="10.00 ms · B" class="tick-frame" style="left:27.778%">B</span><span title="18.00 ms · C" class="tick-frame" style="left:50.000%">C</span><span title="30.00 ms · D" class="tick-frame" style="left:83.333%">D</span></span>
 </div>
-<div class="time-row"><b>固定 144 Hz</b><span class="sr-only">从 0 毫秒起，每 6.94 毫秒依次扫描 A、A、B、C、C、D。</span><span aria-hidden="true" class="rail fixed"><span title="0.00 ms · A" class="tick-frame" style="left:0.000%">A</span><span title="6.94 ms · A 重复" class="tick-frame duplicate" style="left:19.290%">A</span><span title="13.89 ms · B" class="tick-frame" style="left:38.580%">B</span><span title="20.83 ms · C" class="tick-frame" style="left:57.870%">C</span><span title="27.78 ms · C 重复" class="tick-frame duplicate" style="left:77.160%">C</span><span title="34.72 ms · D" class="tick-frame" style="left:96.451%">D</span></span>
+<div class="time-row"><b>Fixed 144 Hz</b><span class="sr-only">Beginning at 0 ms, scans every 6.94 ms show A, A, B, C, C and D.</span><span aria-hidden="true" class="rail fixed"><span title="0.00 ms · A" class="tick-frame" style="left:0.000%">A</span><span title="6.94 ms · repeat A" class="tick-frame duplicate" style="left:19.290%">A</span><span title="13.89 ms · B" class="tick-frame" style="left:38.580%">B</span><span title="20.83 ms · C" class="tick-frame" style="left:57.870%">C</span><span title="27.78 ms · repeat C" class="tick-frame duplicate" style="left:77.160%">C</span><span title="34.72 ms · D" class="tick-frame" style="left:96.451%">D</span></span>
 </div>
-<div class="time-row"><b>VRR 刷新</b><span class="sr-only">在 0、10、18、30 毫秒分别开始扫描 A、B、C、D。</span><span aria-hidden="true" class="rail vrr-out"><span title="0.00 ms · A" class="tick-frame" style="left:0.000%">A</span><span title="10.00 ms · B" class="tick-frame" style="left:27.778%">B</span><span title="18.00 ms · C" class="tick-frame" style="left:50.000%">C</span><span title="30.00 ms · D" class="tick-frame" style="left:83.333%">D</span></span>
+<div class="time-row"><b>VRR refresh</b><span class="sr-only">Scans of A, B, C and D start at 0, 10, 18 and 30 ms respectively.</span><span aria-hidden="true" class="rail vrr-out"><span title="0.00 ms · A" class="tick-frame" style="left:0.000%">A</span><span title="10.00 ms · B" class="tick-frame" style="left:27.778%">B</span><span title="18.00 ms · C" class="tick-frame" style="left:50.000%">C</span><span title="30.00 ms · D" class="tick-frame" style="left:83.333%">D</span></span>
 </div>
 <div class="per-scale align"><span>0</span><span>12</span><span>24</span><span>36 ms</span>
 </div>
-<p class="note">颜色相同的字母是同一张图，虚线标记重复显示。假设没有额外排队，横轴是启动一次扫描的时刻。固定 144 Hz 时，B 要等到约 13.89 ms。VRR 范围含本例的帧率时，B 可在约 10 ms 开始扫描。</p>
+<p class="note">Matching letters and colors mean the same frame. Dashed marks indicate repeats. With no extra queueing, the axis gives scan start times. At fixed 144 Hz, B waits until about 13.89 ms. With a suitable VRR range, B can begin scanning at about 10 ms.</p>
 </figure>
-<p>举例，一块屏支持 48～144 Hz，游戏跑 100 FPS 时可约每 10 ms 开始一次刷新。跌到 40 FPS 时，若支持<strong>低帧率补偿（LFC）</strong>，可以把同一帧显示两次，以 80 Hz 留在工作范围。超过 144 FPS 后，显示还要看游戏限帧和垂直同步设置。<strong>AMD FreeSync</strong> 是 AMD 的 VRR 方案，会使用 DisplayPort Adaptive-Sync 等能力。FreeSync Premium 包含 LFC 要求，Premium Pro 还涉及 HDR 管线。端口、分辨率和刷新范围随型号而变。<a class="cite" href="https://www.amd.com/en/products/graphics/technologies/freesync.html">AMD · FreeSync 与 LFC</a><a class="cite" href="https://www.amd.com/en/products/graphics/technologies/freesync/monitors.html">AMD · 认证型号及各端口范围</a>
+<p>For example, a 48–144 Hz screen can start a refresh about every 10 ms at 100 FPS. At 40 FPS, if it supports <strong>low framerate compensation (LFC)</strong>, it can show each frame twice at 80 Hz to stay within range. Above 144 FPS, frame caps and V-Sync settings also affect presentation. <strong>AMD FreeSync</strong> is AMD's VRR implementation, using capabilities such as DisplayPort Adaptive-Sync. FreeSync Premium requires LFC, and Premium Pro also covers an HDR pipeline. Ports, resolutions and refresh ranges depend on the model. <a class="cite" href="https://www.amd.com/en/products/graphics/technologies/freesync.html">AMD · FreeSync and LFC</a> <a class="cite" href="https://www.amd.com/en/products/graphics/technologies/freesync/monitors.html">AMD · certified displays and port-specific ranges</a>
 </p>
-<h4 id="gsync">玩家说的「硬 G」和「软 G」，差别在显示器哪一端？</h4>
+<h4 id="gsync">What distinguishes native G-SYNC from G-SYNC Compatible inside the monitor?</h4>
 <div class="table-wrap">
 <table>
 <thead>
-<tr><th scope="col">常见叫法</th><th scope="col">拿真实型号读规格</th>
+<tr><th scope="col">Common name</th><th scope="col">Reading a real monitor specification</th>
 </tr>
 </thead>
 <tbody>
-<tr><th scope="row">硬 G<br>传统原生 G-SYNC</th><td>经典方案在屏幕里使用 NVIDIA 的 G-SYNC 处理器/模块，控制刷新时序。<b>华硕 PG279QM</b> 的规格明确写有 G-SYNC processor。这类实现还可配合可变过驱，在不同刷新率下调整液晶驱动。传统 G-SYNC ULTIMATE 属于原生方案中的高规格认证。<a class="cite" href="https://rog.asus.com/monitors/27-to-31-5-inches/rog-swift-pg279qm-model/">华硕 · PG279QM</a><a class="cite" href="https://www.nvidia.com/en-gb/geforce/news/g-sync-ces-2019-announcements/">NVIDIA · 原生与 Compatible</a></td>
+<tr><th scope="row">Module-based<br>Traditional native G-SYNC</th><td>The classic design uses NVIDIA's G-SYNC processor or module in the monitor to control refresh timing. <b>The ASUS PG279QM</b> specifically lists a G-SYNC processor. This design can use variable overdrive to adjust LCD drive strength across refresh rates. Traditional G-SYNC ULTIMATE is a higher certification tier of the native implementation. <a class="cite" href="https://rog.asus.com/monitors/27-to-31-5-inches/rog-swift-pg279qm-model/">ASUS · PG279QM</a> <a class="cite" href="https://www.nvidia.com/en-gb/geforce/news/g-sync-ces-2019-announcements/">NVIDIA · native and Compatible G-SYNC</a></td>
 </tr>
-<tr><th scope="row">软 G<br>G-SYNC Compatible</th><td>屏幕自己的控制芯片支持标准 VRR，GeForce 驱动与它协商刷新节奏。「Compatible」表示通过 NVIDIA 兼容验证。<b>XG248QSG Ace</b> 同时标有 G-SYNC Compatible 和 FreeSync Premium。用桌面 RTX 5090 时可走 G-SYNC Compatible。有些未获认证的 VRR 屏也能在驱动里手动尝试，认证身份仍应查型号。<a class="cite" href="https://rog.asus.com/us/monitors/23-to-24-5-inches/rog-strix-xg248qsg-ace/spec/">华硕 · 双认证规格</a><a class="cite" href="https://www.nvidia.com/content/Control-Panel-Help/vLatest/en-us/mergedProjects/Display/To_use_variable_refresh_rates.htm">NVIDIA · 设置 G-SYNC</a></td>
+<tr><th scope="row">G-SYNC Compatible<br>G-SYNC Compatible</th><td>The monitor's own controller implements standard VRR and negotiates timing with the GeForce driver. “Compatible” denotes NVIDIA validation. <b>XG248QSG Ace</b> carries both G-SYNC Compatible and FreeSync Premium. With a desktop RTX 5090 it can run in G-SYNC Compatible mode. Some uncertified VRR screens also offer a manual driver override. Check the specific model for certification. <a class="cite" href="https://rog.asus.com/us/monitors/23-to-24-5-inches/rog-strix-xg248qsg-ace/spec/">ASUS · dual-certification specifications</a> <a class="cite" href="https://www.nvidia.com/content/Control-Panel-Help/vLatest/en-us/mergedProjects/Display/To_use_variable_refresh_rates.htm">NVIDIA · setting up G-SYNC</a></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>「软」是玩家的简称，屏幕端仍需要硬件支持 VRR。另外，新一代部分 <b>G-SYNC Pulsar</b> 机型把相关功能集成进联发科显示主控，能把可变刷新与可变频背光频闪结合。看新机规格时，查清它支持什么范围、过驱和背光模式，比单凭「有没有独立模块」更可靠。<a class="cite" href="https://www.nvidia.com/en-gb/geforce/news/g-sync-pulsar-gaming-monitors-available-january-7-2026/">NVIDIA · Pulsar、集成主控与可变频闪</a>
+<p>Players sometimes call this “software G-SYNC.” The monitor still needs VRR-capable hardware. Some newer <b>G-SYNC Pulsar</b> models integrate these features into a MediaTek scaler and combine VRR with variable-frequency backlight strobing. Check the actual supported range, overdrive and backlight modes when reading a new specification. <a class="cite" href="https://www.nvidia.com/en-gb/geforce/news/g-sync-pulsar-gaming-monitors-available-january-7-2026/">NVIDIA · Pulsar, integrated scalers and variable strobing</a>
 </p>
 
-<p>拿桌面 RTX 5090 实际核对，可以先在屏幕自己的菜单打开 Adaptive-Sync 或 VRR，再到 <span class="path">NVIDIA 控制面板 → 显示 → 设置 G-SYNC</span> 选择对应显示器。在 <span class="path">Windows 设置 → 系统 → 显示 → 高级显示</span> 查看当前刷新率。游戏帧率在范围内波动时，部分屏幕的菜单还能显示随之变化的实时 Hz。<a class="cite" href="https://www.nvidia.com/content/Control-Panel-Help/vLatest/en-us/mergedProjects/Display/To_use_variable_refresh_rates.htm">NVIDIA · 选择显示器和 G-SYNC 模式</a>
+<p>To check a desktop RTX 5090 system, first enable Adaptive-Sync or VRR in the monitor's menu. Then open <span class="path">NVIDIA Control Panel → Display → Set up G-SYNC</span> and select that display. In <span class="path">Windows Settings → System → Display → Advanced display</span> check the current refresh rate. Some monitor menus also show live Hz changing with game FPS inside the supported range. <a class="cite" href="https://www.nvidia.com/content/Control-Panel-Help/vLatest/en-us/mergedProjects/Display/To_use_variable_refresh_rates.htm">NVIDIA · selecting a display and G-SYNC mode</a>
 </p>
 </section>

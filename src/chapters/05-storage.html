@@ -1,36 +1,36 @@
-<section class="chapter" id="storage" data-nav="硬盘、读写与分区" aria-labelledby="storage-title">
+<section class="chapter" id="storage" data-nav="Storage, I/O and partitions" aria-labelledby="storage-title">
 <header class="chap-head"><span class="chapno" aria-hidden="true">@@NUMBER@@</span>
-<h2 class="title" id="storage-title">把硬盘的规格拆开读</h2>
+<h2 class="title" id="storage-title">How to read a drive specification</h2>
 </header>
-<p class="lead">商店写着「1 TB、M.2 2280、PCIe 4.0 ×4、NVMe、TLC」。这几项可以同时成立，因为它们分别描述容量、外形、连接通道、命令协议和闪存。把每个词放回它回答的问题，规格就读通了。</p>
-<nav class="topic-links" aria-label="硬盘章节内导航"><a href="#pcie">PCIe 通道</a><a href="#nand">四种 NAND</a><a href="#pslc">模拟 SLC 与写速</a><a href="#dramless">无缓与满盘掉速</a><a href="#partitions">分区</a></nav>
+<p class="lead">“1 TB, M.2 2280, PCIe 4.0 ×4, NVMe, TLC” can all describe one drive. Each answers a different question about capacity, shape, connection, command protocol or flash memory.</p>
+<nav class="topic-links" aria-label="In this storage chapter"><a href="#pcie">PCIe lanes</a> <a href="#nand">Four types of NAND</a> <a href="#pslc">Pseudo-SLC and write speed</a> <a href="#dramless">DRAM-less drives near capacity</a> <a href="#partitions">Partitions</a></nav>
 <div class="table-wrap">
 <table>
 <thead>
-<tr><th scope="col">你想知道什么</th><th scope="col">规格怎么读</th>
+<tr><th scope="col">Question</th><th scope="col">How to read the spec</th>
 </tr>
 </thead>
 <tbody>
-  <tr><th scope="row">用什么保存数据</th><td><b>HDD 机械硬盘</b>靠磁头读写旋转盘片，东找一个小文件、西找另一个要移动磁头。<b>SSD 固态硬盘</b>用控制器访问闪存，没有机械寻道的等待。</td>
+  <tr><th scope="row">How are bits stored?</th><td><b>A hard disk drive (HDD)</b> uses a head to read and write spinning platters. Seeking scattered files requires moving the head. <b>A solid-state drive (SSD)</b> uses a controller to access flash memory without a moving head.</td>
 </tr>
-  <tr><th scope="row">实物长什么样</th><td><b>M.2</b> 是模组与插槽规格。<b>2280</b> 表示宽 22 mm、长 80 mm。常见的另一种外形是装在 2.5 英寸外壳里，用线连接。</td>
+  <tr><th scope="row">What does it look like?</th><td><b>M.2</b> is a module and socket form factor. <b>2280</b> means 22 mm wide and 80 mm long. A common alternative is a cabled drive in a 2.5-inch enclosure.</td>
 </tr>
-  <tr><th scope="row">数据走哪条路</th><td><b>SATA</b> 是存储设备常用的连接接口。<b>PCIe</b> 是电脑的高速扩展总线，显卡和不少 SSD 都用它。<b>4.0 ×4</b> 表示第 4 代、四条通道。实际链路还取决于两端共同支持的代数和通道数。</td>
+  <tr><th scope="row">Which connection carries data?</th><td><b>SATA</b> is a common storage interface. <b>PCIe</b> is a high-speed expansion bus used by graphics cards and many SSDs. <b>4.0 ×4</b> means fourth generation, four lanes. The actual link depends on the generation and lane count both ends support.</td>
 </tr>
-  <tr><th scope="row">怎样下读写命令</th><td><b>NVMe</b> 是为非易失性存储设计的命令协议，消费级内置 NVMe SSD 通常通过 PCIe 通信。SATA 盘使用 ATA 命令，主机上常见 AHCI 控制器接口。</td>
+  <tr><th scope="row">How are reads and writes requested?</th><td><b>NVMe</b> is a command protocol for nonvolatile storage. Internal consumer NVMe SSDs usually communicate over PCIe. SATA drives use ATA commands, commonly through an AHCI host-controller interface.</td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>因此两块外形相同的 M.2 SSD，一块可能走 SATA，另一块可能走 PCIe 并使用 NVMe。买盘或认插槽时，可以在主板说明书里找它支持的长度、SATA／PCIe 类型和通道数。一块 SATA 6 Gb/s SSD 常见顺序读取约 500 多 MB/s，PCIe 4.0 ×4 链路的单向理论值则约 7.9 GB/s，盘的实际速度还要看控制器和闪存。<a class="cite" href="https://www.kingston.com/en/ssd/ssd-faq">金士顿 · M.2、SATA 与 PCIe</a>
+<p>Two M.2 SSDs of the same shape can therefore use different interfaces. One may use SATA and the other PCIe with NVMe. Check the board manual for supported lengths, interface and lanes. SATA 6 Gb/s SSDs commonly read sequentially at a little over 500 MB/s. PCIe 4.0 ×4 offers about 7.9 GB/s theoretically in one direction. Actual drive speed also depends on the controller and flash. <a class="cite" href="https://www.kingston.com/en/ssd/ssd-faq">Kingston · M.2, SATA and PCIe</a>
 </p>
-<h3 id="pcie">PCIe 3.0、4.0、5.0，怎么还要再看一个 ×4 或 ×16？</h3>
-<p><strong>PCI Express（PCIe）</strong> 是设备和主机交换数据的高速连接。每条 <strong>lane</strong> 都能同时发送和接收。代际决定每条 lane 的传输速率，<strong>×4 / ×16</strong> 表示几条 lane 一起工作。常见 M.2 NVMe 固态盘用 ×4，桌面 RTX 5090 支持 PCIe 5.0 ×16。</p>
+<h3 id="pcie">Why do PCIe 3.0, 4.0 and 5.0 also specify ×4 or ×16?</h3>
+<p><strong>PCI Express (PCIe)</strong> is a high-speed link between devices and a host. Each <strong>lane</strong> can send and receive simultaneously. Generation sets the transfer rate per lane. <strong>×4 / ×16</strong> tells you how many lanes operate together. M.2 NVMe SSDs commonly use ×4. The desktop RTX 5090 supports PCIe 5.0 ×16.</p>
 <div class="table-wrap">
 <table class="lane-table">
-<caption>单方向理论带宽，十进制 GB/s。横线长度表示 ×16 的同向带宽。</caption>
+<caption>Theoretical bandwidth in one direction, in decimal GB/s. The bars show the ×16 values.</caption>
 <thead>
-<tr><th scope="col">PCIe 代际</th><th scope="col">每 lane 传输率</th><th scope="col">×4，例如 SSD</th><th scope="col">×16，例如显卡</th>
+<tr><th scope="col">PCIe generation</th><th scope="col">Rate per lane</th><th scope="col">×4, e.g. SSD</th><th scope="col">×16, e.g. GPU</th>
 </tr>
 </thead>
 <tbody>
@@ -43,102 +43,102 @@
 </tbody>
 </table>
 </div>
-<p>这三代采用 128b/130b 编码。以 PCIe 4.0 ×4 为例，16 × 128/130 × 4 ÷ 8 ≈ 7.88 GB/s，实际传文件还要扣协议开销，并受 SSD 和目标设备影响。插槽的外形长度也可能大于电气接线数，某些主板会让 M.2 和显卡槽共享通道。设备按双方支持的代际和已连接通道协商运行。</p>
-<p>把支持 PCIe 5.0 的 RTX 5090 放进兼容的 4.0 ×16 插槽，主机与显卡之间的理论带宽会减半。游戏纹理、渲染目标已经驻留在显存时，许多绘图访问发生在卡上，所以游戏实测帧率很少按这个带宽比例变化。<a class="cite" href="https://pcisig.com/sites/default/files/files/PCI-SIG-Seamless_Transition_to_PCIe_5.0_in_System_Implementations_FINAL.pdf#page=6">PCI-SIG · PCIe 速率与编码</a><a class="cite" href="https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/">NVIDIA · RTX 5090 总线</a>
+<p>These generations use 128b/130b encoding. PCIe 4.0 ×4 gives 16 × 128/130 × 4 ÷ 8 ≈ 7.88 GB/s. File transfers incur protocol overhead and depend on both devices. A slot may be longer than its electrically connected lane count, and some boards share lanes between M.2 and GPU slots. The two ends negotiate the supported generation and connected width.</p>
+<p>Putting a PCIe 5.0 RTX 5090 in a compatible 4.0 ×16 slot halves theoretical host-to-card bandwidth. Once textures and render targets live in VRAM, many graphics accesses stay on the card, so game FPS seldom scales in proportion to link bandwidth. <a class="cite" href="https://pcisig.com/sites/default/files/files/PCI-SIG-Seamless_Transition_to_PCIe_5.0_in_System_Implementations_FINAL.pdf#page=6">PCI-SIG · PCIe rates and encoding</a> <a class="cite" href="https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/">NVIDIA · RTX 5090 bus interface</a>
 </p>
-<h3>装游戏、进地图和复制录像，是三种读写负载</h3>
-<p><strong>读</strong>是把硬盘上已有的数据取出来，例如进地图。<strong>写</strong>是把新数据放进去，例如安装补丁、录制对局。复制一个大视频时，主要看连续搬大块数据的<strong>顺序读写</strong>，常用 MB/s 或 GB/s。启动时若分散读取许多小块，还要看<strong>随机读写的延迟</strong>和 <b>IOPS</b>（每秒完成多少次操作）。标着「4K QD1」的测试是每次约 4 KiB、队列深度为 1，比一次排几十个请求更能反映单个小请求要等多久。</p>
-<p>打开同一张地图需要硬盘读取、CPU 解压和引擎创建场景。只要其中另一段花去大部分时间，顺序读取的标称速度翻倍，读图时间能省下的也只是一部分。地图载好、资源都在内存里时，平均帧率通常更多地取决于 CPU 和 GPU。</p>
-<h3 id="nand">SLC、MLC、TLC、QLC，一格闪存能记几位？</h3>
-<p>SSD 的 NAND 闪存用晶体管存电荷。读取时，电路判断它的<strong>阈值电压</strong>落在哪个区间，于是知道存了什么。1 位只需分清 2 档，2 位已有 00、01、10、11 四种组合。每多存一位，需要分辨的状态数就翻倍。</p>
+<h3>Installing a game, loading a map and copying a recording</h3>
+<p><strong>A read</strong> retrieves data already on the drive, as when loading a map. <strong>A write</strong> puts new data on the drive, as when installing a patch or recording a match. A large video copy emphasizes <strong>sequential reads and writes</strong>, usually in MB/s or GB/s. Launching a game may involve many small, scattered reads, where <strong>random-access latency</strong> and <b>IOPS</b> (operations per second) also matter. A “4K QD1” test issues roughly 4 KiB per request with a queue depth of one. It shows the wait for one small request more directly than a deep queue.</p>
+<p>Loading the same map includes drive reads, CPU decompression and scene creation. If another stage takes most of the time, doubling advertised sequential speed saves only part of the load. Once assets are in memory, average FPS is usually governed more by the CPU and GPU.</p>
+<h3 id="nand">SLC, MLC, TLC and QLC. How many bits fit in a cell?</h3>
+<p>NAND flash stores charge in transistors. On a read the circuit identifies which range contains a cell's <strong>threshold voltage</strong> to recover its data. One bit needs two states. Two bits have four combinations, 00, 01, 10 and 11. Each additional bit doubles the number of states that must be distinguished.</p>
 <figure class="per-fig">
-<figcaption>同样一格闪存，读的时候要分清多少档？</figcaption>
+<figcaption>How many voltage ranges must a read distinguish?</figcaption>
 <div class="nand-levels">
-<div class="nand-level"><b>SLC</b><span aria-hidden="true" class="level-line"><i style="background:#b7d1dc"></i><i style="background:#2a4f7f"></i></span><small>1 bit · 2 档</small>
+<div class="nand-level"><b>SLC</b><span aria-hidden="true" class="level-line"><i style="background:#b7d1dc"></i><i style="background:#2a4f7f"></i></span><small>1 bit · 2 states</small>
 </div>
-<div class="nand-level"><b>MLC</b><span aria-hidden="true" class="level-line"><i style="background:#b7d1dc"></i><i style="background:#88a6bd"></i><i style="background:#597a9e"></i><i style="background:#2a4f7f"></i></span><small>2 bit · 4 档</small>
+<div class="nand-level"><b>MLC</b><span aria-hidden="true" class="level-line"><i style="background:#b7d1dc"></i><i style="background:#88a6bd"></i><i style="background:#597a9e"></i><i style="background:#2a4f7f"></i></span><small>2 bits · 4 states</small>
 </div>
-<div class="nand-level"><b>TLC</b><span aria-hidden="true" class="level-line"><i style="background:#b7d1dc"></i><i style="background:#a3becf"></i><i style="background:#8facc1"></i><i style="background:#7b99b4"></i><i style="background:#6687a7"></i><i style="background:#52749a"></i><i style="background:#3e628c"></i><i style="background:#2a4f7f"></i></span><small>3 bit · 8 档</small>
+<div class="nand-level"><b>TLC</b><span aria-hidden="true" class="level-line"><i style="background:#b7d1dc"></i><i style="background:#a3becf"></i><i style="background:#8facc1"></i><i style="background:#7b99b4"></i><i style="background:#6687a7"></i><i style="background:#52749a"></i><i style="background:#3e628c"></i><i style="background:#2a4f7f"></i></span><small>3 bits · 8 states</small>
 </div>
-<div class="nand-level"><b>QLC</b><span aria-hidden="true" class="level-line"><i style="background:#b7d1dc"></i><i style="background:#aec8d6"></i><i style="background:#a4c0d0"></i><i style="background:#9bb7c9"></i><i style="background:#91aec3"></i><i style="background:#88a6bd"></i><i style="background:#7f9db7"></i><i style="background:#7594b1"></i><i style="background:#6c8caa"></i><i style="background:#6283a4"></i><i style="background:#597a9e"></i><i style="background:#507298"></i><i style="background:#466992"></i><i style="background:#3d608b"></i><i style="background:#335885"></i><i style="background:#2a4f7f"></i></span><small>4 bit · 16 档</small>
+<div class="nand-level"><b>QLC</b><span aria-hidden="true" class="level-line"><i style="background:#b7d1dc"></i><i style="background:#aec8d6"></i><i style="background:#a4c0d0"></i><i style="background:#9bb7c9"></i><i style="background:#91aec3"></i><i style="background:#88a6bd"></i><i style="background:#7f9db7"></i><i style="background:#7594b1"></i><i style="background:#6c8caa"></i><i style="background:#6283a4"></i><i style="background:#597a9e"></i><i style="background:#507298"></i><i style="background:#466992"></i><i style="background:#3d608b"></i><i style="background:#335885"></i><i style="background:#2a4f7f"></i></span><small>4 bits · 16 states</small>
 </div>
 </div>
-<p class="note">从左到右代表阈值电压从低到高。每小格代表一种可能状态，同一个物理单元一次只处在其中一档。图中区间等宽，供数数使用。<a class="cite" href="https://americas.kioxia.com/content/dam/kioxia/en-us/business/memory/asset/KIOXIA-SSD-NAND-Endurance-Tech-Brief.pdf#page=2">铠侠 · 四种 NAND 的位数与状态图</a>
+<p class="note">Threshold voltage increases from left to right. Each box denotes one possible state, and a physical cell occupies one at a time. The equal intervals here are drawn for counting. <a class="cite" href="https://americas.kioxia.com/content/dam/kioxia/en-us/business/memory/asset/KIOXIA-SSD-NAND-Endurance-Tech-Brief.pdf#page=2">Kioxia · bits and states in four types of NAND</a>
 </p>
 </figure>
-<p>在这组并列名称里，<strong>MLC 通常特指每单元 2 位</strong>。可以对照三星同一代的两款盘。970 PRO 的规格写「2-bit MLC」，就是图中第二行。970 EVO Plus 的规格写「3-bit MLC」，就是第三行的 TLC。这里厂商把 multi-level cell 用作多位单元的统称，前面的位数能消除歧义。同代工艺、相近设计下，状态越密，同样数量单元能存更多数据，编程电压却得更精细，原生写入通常更慢，可承受的擦写次数往往也更少。整盘的速度和寿命还受并行通道、主控、纠错和预留空间影响。<a class="cite" href="https://download.semiconductor.samsung.com/resources/brochure/SAMSUNG_SSD_970_Brochure_Web.pdf#page=1">三星 · 970 PRO 的 2-bit MLC 规格</a><a class="cite" href="https://news.samsung.com/global/samsung-electronics-sets-new-performance-levels-for-consumer-nvme-ssds-with-970-evo-plus">三星 · 970 EVO Plus 的 3-bit MLC 规格</a>
+<p>When these four names appear together, <strong>MLC usually means two bits per cell</strong>. Samsung's 970 PRO lists “2-bit MLC,” the second row. The 970 EVO Plus lists “3-bit MLC,” which is TLC, the third row. Here “multi-level cell” is an umbrella term and the bit count resolves the ambiguity. With comparable designs and process technology, denser states store more data per cell but call for finer programming. Native writes are usually slower and erase endurance tends to be lower. Whole-drive speed and life also depend on parallelism, controller, error correction and spare space. <a class="cite" href="https://download.semiconductor.samsung.com/resources/brochure/SAMSUNG_SSD_970_Brochure_Web.pdf#page=1">Samsung · 970 PRO 2-bit MLC</a> <a class="cite" href="https://news.samsung.com/global/samsung-electronics-sets-new-performance-levels-for-consumer-nvme-ssds-with-970-evo-plus">Samsung · 970 EVO Plus 3-bit MLC</a>
 </p>
 
-<h3 id="pslc">模拟 SLC 怎样让一块 TLC 盘开头写得很快？</h3>
-<div class="frame-chain"><span>录像送入 SSD</span><i aria-hidden="true">→</i><span>空闲 NAND 块先按 1 bit 写</span><i aria-hidden="true">→</i><span>主控把数据整理进 TLC／QLC 区</span><i aria-hidden="true">→</i><span>原快区可再利用</span>
+<h3 id="pslc">Why does a TLC drive start a write so fast?</h3>
+<div class="frame-chain"><span>Recording arrives at SSD</span><i aria-hidden="true">→</i><span>Free NAND first writes one bit per cell</span><i aria-hidden="true">→</i><span>Controller packs data into TLC or QLC</span><i aria-hidden="true">→</i><span>Fast blocks can be reused</span>
 </div>
-<p>有些 SSD 让一部分 TLC 或 QLC 闪存暂时只区分两档，这叫<strong>模拟 SLC（pSLC）</strong>。拿 12 个 TLC 单元来说，平常一共能放 36 bit，改按 SLC 写，暂时只能放 12 bit，换来更快的写入。QLC 按 SLC 使用时，同一批单元的有效容量也只剩原来的四分之一。数据先落在闪存快区，主控再择机将它更紧密地写回多位模式，称为<strong>折叠（folding）</strong>。如果主机一直写得比主控回收快，快区会先耗尽。<a class="cite" href="https://americas.kioxia.com/content/dam/kioxia/en-us/business/memory/mlc-nand/asset/KIOXIA_pSLC_for_IoT_Devices_Tech_Brief.pdf">铠侠 · pSLC 如何以容量换速度</a>
+<p>Some SSDs temporarily use just two states in a portion of their TLC or QLC flash. This is <strong>pseudo-SLC (pSLC)</strong>. Twelve TLC cells normally hold 36 bits. In SLC mode they temporarily hold 12 and write faster. QLC used this way has a quarter of its usual effective capacity. Data first lands in fast flash, then the controller can pack it into multi-bit storage in a process called <strong>folding</strong>. Sustained host writes can exhaust the fast area if reclamation cannot keep up. <a class="cite" href="https://americas.kioxia.com/content/dam/kioxia/en-us/business/memory/mlc-nand/asset/KIOXIA_pSLC_for_IoT_Devices_Tech_Brief.pdf">Kioxia · trading pSLC capacity for speed</a>
 </p>
-<p>有的盘固定留一小块快区，有的从当前空闲块中借<strong>动态快区</strong>，也有两者结合的设计。例如闪迪 nCache 4.0 同时使用固定快区和动态快区。盘越来越满，可借的部分就可能缩小。剩余空间和快区大小由固件联系起来，两者的 GB 数可以很不一样。<a class="cite" href="https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/sandisk/collateral/solution-brief/solution-brief-ncache-4-bridging-speed-capacity-reliability.pdf#page=2">闪迪 · 固定快区、动态快区与折叠</a>
+<p>Some drives reserve a fixed fast area. Others borrow free blocks for a <strong>dynamic cache</strong>, and some combine both. SanDisk nCache 4.0, for instance, uses fixed and dynamic areas. As the drive fills, the portion it can borrow may shrink. Firmware relates free space to cache size, and the two capacities in GB can differ considerably. <a class="cite" href="https://documents.sandisk.com/content/dam/asset-library/en_us/assets/public/sandisk/collateral/solution-brief/solution-brief-ncache-4-bridging-speed-capacity-reliability.pdf#page=2">SanDisk · fixed cache, dynamic cache and folding</a>
 </p>
 <div class="lab" id="write-cache-lab">
 <div class="lab-top">
-<h4>往同一块 1 TB SSD 连续拷入 48 GB 游戏录像</h4>
+<h4>Copy a 48 GB game recording onto the same 1 TB SSD</h4>
 </div>
-<p class="note">同一文件在两种剩余空间下都放得进。假设缓内 4 GB/s、缓外 1 GB/s，暂不计复制途中后台搬移腾出的快区，只改变起始可用的快区大小。两条曲线都是教学算例。</p>
-<div class="controls" role="group" aria-label="比较 SSD 的剩余空间" aria-controls="write-cache-output"><button type="button" data-ssdspace="roomy" aria-pressed="true">盘上还剩 400 GB</button><button type="button" data-ssdspace="tight" aria-pressed="false">盘上只剩 60 GB</button>
+<p class="note">The file fits in both cases. Assume 4 GB/s inside the cache and 1 GB/s outside it, ignoring any reclamation during the copy. Only the initial available fast cache changes. Both curves are teaching examples.</p>
+<div class="controls" role="group" aria-label="Compare free space on the SSD" aria-controls="write-cache-output"><button type="button" data-ssdspace="roomy" aria-pressed="true">400 GB free</button><button type="button" data-ssdspace="tight" aria-pressed="false">60 GB free</button>
 </div>
 <div id="write-cache-output" aria-live="polite" aria-atomic="true">
 <figure class="write-case" data-ssdspace-view="roomy">
-<figcaption>还剩 400 GB，示例快区可接 24 GB</figcaption>
-<div class="write-chart" role="img" aria-label="横轴是已写入量，从 0 到 48 GB。前 24 GB 以 4 GB/s 写入，后 24 GB 以 1 GB/s 写入。" style="--knee:50%">
-<div class="write-y" aria-hidden="true"><b>写速</b><span>4</span><span>1</span><span>0</span>
+<figcaption>400 GB free, with room for 24 GB in the example cache</figcaption>
+<div class="write-chart" role="img" aria-label="The horizontal axis runs from 0 to 48 GB written. The first 24 GB write at 4 GB/s and the last 24 GB at 1 GB/s." style="--knee:50%">
+<div class="write-y" aria-hidden="true"><b>Write speed</b><span>4</span><span>1</span><span>0</span>
 </div>
 <div class="write-area" aria-hidden="true"><i class="curve-fast"></i><i class="curve-knee"></i><i class="curve-native"></i>
 </div>
 <div class="write-ticks" aria-hidden="true"><span>0</span><span>24</span><span>48 GB</span>
 </div>
 </div>
-<p class="write-axis">纵轴为写速（GB/s），横轴为累计写入量。在 24 GB 处回落。</p>
-<p class="formula">24 ÷ 4 ＋ 24 ÷ 1 ＝ 30 秒</p>
-<p class="result">前 24 GB 在快区，后 24 GB 按缓外速度写完。</p>
+<p class="write-axis">Vertical axis is speed in GB/s, horizontal axis is total written. The drop is at 24 GB.</p>
+<p class="formula">24 ÷ 4 + 24 ÷ 1 = 30 seconds</p>
+<p class="result">The first 24 GB fit in the cache. The remaining 24 GB write at the post-cache rate.</p>
 </figure>
 <figure class="write-case" data-ssdspace-view="tight">
-<figcaption>还剩 60 GB，示例快区可接 6 GB</figcaption>
-<div class="write-chart" role="img" aria-label="横轴是已写入量，从 0 到 48 GB。前 6 GB 以 4 GB/s 写入，后 42 GB 以 1 GB/s 写入。" style="--knee:12.5%">
-<div class="write-y" aria-hidden="true"><b>写速</b><span>4</span><span>1</span><span>0</span>
+<figcaption>60 GB free, with room for 6 GB in the example cache</figcaption>
+<div class="write-chart" role="img" aria-label="The horizontal axis runs from 0 to 48 GB written. The first 6 GB write at 4 GB/s and the remaining 42 GB at 1 GB/s." style="--knee:12.5%">
+<div class="write-y" aria-hidden="true"><b>Write speed</b><span>4</span><span>1</span><span>0</span>
 </div>
 <div class="write-area" aria-hidden="true"><i class="curve-fast"></i><i class="curve-knee"></i><i class="curve-native"></i>
 </div>
 <div class="write-ticks" aria-hidden="true"><span>0</span><span>24</span><span>48 GB</span>
 </div>
 </div>
-<p class="write-axis">纵轴为写速（GB/s），横轴为累计写入量。在 6 GB 处回落。</p>
-<p class="formula">6 ÷ 4 ＋ 42 ÷ 1 ＝ 43.5 秒</p>
-<p class="result">前 6 GB 在快区，后 42 GB 按缓外速度写完。</p>
+<p class="write-axis">Vertical axis is speed in GB/s, horizontal axis is total written. The drop is at 6 GB.</p>
+<p class="formula">6 ÷ 4 + 42 ÷ 1 = 43.5 seconds</p>
+<p class="result">The first 6 GB fit in the cache. The remaining 42 GB write at the post-cache rate.</p>
 </figure>
 </div>
 </div>
 
-<h3 id="dramless">为什么「无缓盘」快满时容易掉速？</h3>
-<p>买盘时说「无缓」，通常指<strong>盘上没有独立 DRAM 芯片</strong>。这和前面的 pSLC 是两种资源。pSLC 用 NAND 接住一段连续写入的数据。主控的<strong>闪存转换层（FTL）</strong>则要查一张地址表，才能知道 Windows 要写的逻辑地址对应哪一页闪存。有独立 DRAM 的盘常把映射表缓存在盘上。无独立 DRAM 的型号可用主控里少量 SRAM，支持 <strong>HMB（主机内存缓冲）</strong>的 NVMe 盘还可借用少量系统 RAM 缓存映射。大范围随机更新时，如果需要的表项不在手边，就可能多一次读取。<a class="cite" href="https://journals.plos.org/plosone/article?id=10.1371%2Fjournal.pone.0229645">PLOS ONE · 三款无独立 DRAM 盘的 HMB 实验</a>
+<h3 id="dramless">Why can a nearly full DRAM-less SSD slow down?</h3>
+<p>In drive specifications, “DRAM-less” generally means <strong>no dedicated DRAM chip on the drive</strong>. pSLC is a separate resource. It uses NAND to absorb a burst of writes. The controller's <strong>flash translation layer (FTL)</strong> needs a mapping table to locate the flash page for a logical address requested by Windows. Drives with DRAM often cache mappings on board. DRAM-less models can use a little controller SRAM. An NVMe drive supporting <strong>Host Memory Buffer (HMB)</strong> can also borrow some system RAM for mappings. Random updates across a wide address range may require an extra read when a mapping entry is missing. <a class="cite" href="https://journals.plos.org/plosone/article?id=10.1371%2Fjournal.pone.0229645">PLOS ONE · HMB experiments on three DRAM-less drives</a>
 </p>
-<p>盘快满时，除了动态快区缩小，另一个压力来自<strong>垃圾回收（GC）</strong>。NAND 可以按页写，却要按整块擦除。改写一页时，主控先把新版写到别处，旧页标作无效。空块越少，主控越可能不得不一边接收新写入，一边搬走仍有效的页、擦除旧块。两件事会争用相同的闪存通道。</p>
+<p>As a drive fills, shrinking dynamic cache is joined by another pressure, <strong>garbage collection (GC)</strong>. NAND writes pages but erases whole blocks. Updating a page puts the new version elsewhere and marks the old one invalid. With fewer empty blocks, the controller may need to copy valid pages and erase blocks while accepting new writes. Both activities compete for flash channels.</p>
 <figure class="per-fig">
-<figcaption>只剩零碎空间时，怎样才能腾出一个可重写的块？</figcaption>
+<figcaption>How do you reclaim a writable block from fragmented space?</figcaption>
 <div class="gc-steps">
-<div><b>① 原块有两页仍有效</b><span class="gc-block" role="img" aria-label="原块四页，A 有效，第二页过期，B 有效，第四页过期"><i>A</i><i class="stale">旧</i><i>B</i><i class="stale">旧</i></span>
+<div><b>① Two valid pages remain in the old block</b><span class="gc-block" role="img" aria-label="Four pages in the old block. A and B are valid, while pages two and four are obsolete."><i>A</i><i class="stale">Old</i><i>B</i><i class="stale">Old</i></span>
 </div>
-<div><b>② 先把 A、B 搬到别块</b><span class="gc-block" role="img" aria-label="目标块四页，前两页存放 A 和 B，后两页空闲"><i>A</i><i>B</i><i class="fresh">空</i><i class="fresh">空</i></span>
+<div><b>② Move A and B to another block</b><span class="gc-block" role="img" aria-label="Four destination pages. The first two hold A and B, the other two are free."><i>A</i><i>B</i><i class="fresh">Free</i><i class="fresh">Free</i></span>
 </div>
-<div><b>③ 擦除原块后才能重写</b><span class="gc-block" role="img" aria-label="原块擦除后四页均可用"><i class="fresh">空</i><i class="fresh">空</i><i class="fresh">空</i><i class="fresh">空</i></span>
+<div><b>③ Erase the original block before reusing it</b><span class="gc-block" role="img" aria-label="All four pages in the erased block are available."><i class="fresh">Free</i><i class="fresh">Free</i><i class="fresh">Free</i><i class="fresh">Free</i></span>
 </div>
 </div>
-<p class="note">图中每块只画四页。整块擦完空出四页，另一个块已花两页安置旧数据，净多两页可用。这些额外搬写会占用闪存通道。NAND 实际写入量除以主机请求写入量，叫<strong>写放大系数</strong>。TRIM 告诉 SSD 哪些逻辑数据可以丢弃，主控可在合适的时候回收。出厂预留空间也会给回收留余地。<a class="cite" href="https://media.kingston.com/images/ssd/enterprise/white_paper/max_ssd_perf_flyer_en.pdf">金士顿 · 页、擦除块、预留空间与写放大</a>
+<p class="note">Each block here has four pages. Erasing one releases four, while keeping A and B elsewhere consumes two, for a net gain of two usable pages. These extra writes occupy flash channels. NAND bytes written divided by host bytes requested is the <strong>write amplification factor</strong>. TRIM informs the drive which logical data can be discarded so the controller can reclaim it later. Factory overprovisioning also leaves room for reclamation. <a class="cite" href="https://media.kingston.com/images/ssd/enterprise/white_paper/max_ssd_perf_flyer_en.pdf">Kingston · pages, erase blocks, spare space and write amplification</a>
 </p>
 </figure>
-<p>读实际产品就容易区分了。三星 <strong>990 EVO Plus</strong> 把闪存列为 TLC，缓存内存写 HMB，写速测试又注明开启 Intelligent TurboWrite。一块无独立 DRAM 的盘照样可以有闪存快区。反过来，三星上市时的 <strong>970 EVO Plus 1 TB</strong> 配 1 GB LPDDR4，官方仍单列快区用尽后约 <strong>1,700 MB/s</strong> 的顺序写速。持续写多久、盘里还剩多少空块、有没有空档整理，以及请求是不是分散在许多位置，共同决定掉速时机和幅度。装大型补丁或导出录像时容易见到这条写速曲线，进地图主要在读已有文件。<a class="cite" href="https://download.semiconductor.samsung.com/resources/data-sheet/samsung_nvme_ssd_990_evo_plus_datasheet_rev.1.0_10139908980019.pdf#page=3">三星 · 990 EVO Plus 的 TLC、HMB 与 TurboWrite</a><a class="cite" href="https://news.samsung.com/global/samsung-electronics-sets-new-performance-levels-for-consumer-nvme-ssds-with-970-evo-plus">三星 · 970 EVO Plus 的 DRAM 与缓外速度</a>
+<p>Look at two real drives. Samsung's <strong>990 EVO Plus</strong> lists TLC flash and HMB, and its write tests specify Intelligent TurboWrite. A DRAM-less drive can have a NAND write cache. At launch Samsung's <strong>970 EVO Plus 1 TB</strong> had 1 GB of LPDDR4, yet Samsung still listed a post-cache sequential write speed of about <strong>1,700 MB/s</strong>. Write duration, free blocks, idle time for cleanup and random versus sequential requests all influence when and how sharply speed drops. Large patches and video exports can expose the write curve. Loading a map mainly reads existing files. <a class="cite" href="https://download.semiconductor.samsung.com/resources/data-sheet/samsung_nvme_ssd_990_evo_plus_datasheet_rev.1.0_10139908980019.pdf#page=3">Samsung · 990 EVO Plus TLC, HMB and TurboWrite</a> <a class="cite" href="https://news.samsung.com/global/samsung-electronics-sets-new-performance-levels-for-consumer-nvme-ssds-with-970-evo-plus">Samsung · 970 EVO Plus DRAM and post-cache speed</a>
 </p>
-<h3 id="partitions">现代游戏电脑，一个 C 盘就够用</h3>
-<p>一块 SSD 是一个物理设备。<strong>分区</strong>是在这块设备的地址空间里划出区域，Windows 会给常用的数据卷分配 C:、D: 这样的<strong>盘符</strong>。普通单盘电脑可以让 Windows、游戏和文档共用一个 C 盘，用文件夹或游戏库分类，剩余空间也能一起用。</p>
-<div class="partition" role="group" aria-label="常见 UEFI 和 GPT 布局，大小未按比例绘制"><span>EFI</span><span>MSR</span><span class="cdrive">C: Windows + 游戏</span><span>恢复</span>
+<h3 id="partitions">One C: volume is enough for a modern gaming PC</h3>
+<p>An SSD is one physical device. A <strong>partition</strong> is a region within its logical address space. Windows assigns everyday data volumes <strong>drive letters</strong> such as C: or D:. On a single-drive PC, Windows, games and documents can share C:. Folders and library locations organize the files, and all can use the remaining free space.</p>
+<div class="partition" role="group" aria-label="Typical UEFI/GPT layout, widths not to scale"><span>EFI</span><span>MSR</span><span class="cdrive">C: Windows + games</span><span>Recovery</span>
 </div>
-<p class="note">一块物理 SSD 的常见布局示意，宽度未按比例。Windows 在典型 UEFI/GPT 安装中会安排启动用的 EFI、微软保留区 MSR 和恢复分区，它们通常不显示盘符。让安装程序保留这些分区即可。<a class="cite" href="https://learn.microsoft.com/zh-cn/windows-hardware/manufacture/desktop/configure-uefigpt-based-hard-drive-partitions">微软 · 默认分区布局</a>
+<p class="note">A common layout on one physical SSD, drawn out of scale. A typical UEFI/GPT Windows install creates an EFI System Partition, Microsoft Reserved Partition (MSR) and recovery partition. These usually have no drive letters. Let the installer keep them. <a class="cite" href="https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/configure-uefigpt-based-hard-drive-partitions">Microsoft · default partition layout</a>
 </p>
-<p>同一块 SSD 再切一个 D 盘，容量边界变了，两边仍共用控制器、闪存和链路。若整块盘损坏，两个盘符里的文件都会受影响。重要存档要保留另一份时，把副本放在另一台设备、外置盘或有版本记录的云端。</p>
+<p>Adding D: to the same SSD creates another capacity boundary. Both volumes still use the same controller, flash and link. A failed drive can take files on both letters with it. For a second copy of an important save, use another device, an external drive or versioned cloud storage.</p>
 </section>

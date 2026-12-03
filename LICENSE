@@ -1,19 +1,23 @@
-《玩家的电脑课 101》采用分项许可
+Gaming PC 101 uses separate licenses for code and educational content.
 
-版权所有 © 2026 玩家的电脑课 101 贡献者（Gaming PC 101 contributors）。
+Copyright © 2026 玩家的电脑课 101 贡献者 (Gaming PC 101 contributors).
 
-代码采用 MIT License。范围包括 scripts/、tests/ 中的原创程序、src/guide.js、
-src/style.css，以及 HTML 的结构与交互代码。分发代码或其实质部分时，请保留
-MIT 的版权及许可声明。完整条款见 licenses/MIT.txt。
+The MIT License covers original programs in scripts/ and tests/, src/guide.js,
+src/style.css, and the structural and interactive code in the HTML. Retain
+the copyright and permission notice when distributing copies or substantial
+portions of that code. See licenses/MIT.txt for the full terms.
 
-教程正文、示例说明、原创图表和动画、README 与审稿文档采用
-Creative Commons Attribution-ShareAlike 4.0 International
-（CC BY-SA 4.0，署名—相同方式共享 4.0 国际）。分享时请署名、保留许可链接
-及已提供的来源，注明是否有修改。分享改编作品时采用相同或兼容许可，具体条件
-见 licenses/CC-BY-SA-4.0.txt。
+The tutorial text, worked examples, original illustrations and animations,
+README, and editorial review are licensed under Creative Commons
+Attribution-ShareAlike 4.0 International (CC BY-SA 4.0). Provide attribution,
+retain the license link and supplied source information, and indicate changes.
+Share adaptations under the same or a compatible license as specified in the
+legal code. See licenses/CC-BY-SA-4.0.txt and
 https://creativecommons.org/licenses/by-sa/4.0/
 
-发布的 index.html 同时含有上述两类作品。抽取其中的文字、图像或程序时，
-沿用对应部分的许可。封面和主板拆解图由 AI 辅助生成，本项目在贡献者有权
-授权的范围内按 CC BY-SA 4.0 提供。品牌和商标归各自权利人，外部文档与
-实测出处按原作者的条件使用。图像来源见 assets/README.md。
+The published index.html contains both code and educational content. Each
+component retains its respective license when extracted. The cover and
+exploded motherboard illustration are AI-assisted and offered under
+CC BY-SA 4.0 to the extent the contributors hold licensable rights. Brands
+and trademarks belong to their owners. External documentation and benchmark
+results remain subject to their owners' terms. See assets/README.md.

@@ -1,92 +1,92 @@
-<section class="chapter" id="memory" data-nav="内存通道、颗粒与时序" aria-labelledby="memory-title">
+<section class="chapter" id="memory" data-nav="Memory channels, chips and timings" aria-labelledby="memory-title">
 <header class="chap-head"><span class="chapno" aria-hidden="true">@@NUMBER@@</span>
-<h2 class="title" id="memory-title">内存条上的数字怎么看</h2>
+<h2 class="title" id="memory-title">Reading a memory kit's label</h2>
 </header>
-<p class="lead">游戏、浏览器和语音软件都在占内存。先问「一起打开，放得下吗」，再问「CPU 等它要等多久」。前一个问题看容量，后一个还要看传输率、延迟和访问方式。</p>
-<nav class="topic-links" aria-label="内存章节内导航"><a href="#memory-channels">单、双、四通道</a><a href="#cas-lab">三组 DDR5</a><a href="#memory-clocks">AMD 与 Intel 分频</a><a href="#timings">主时序与小参</a><a href="#dies">颗粒版本</a><a href="#dimm-cooling">内存风扇</a></nav>
-<h3>读一行内存规格</h3>
-<div class="spec"><strong>2 × 16 GB　·　DDR5-6000　·　CL26-36-36-96</strong> <a class="cite" href="https://www.gskill.com/specification/165/390/1741936864/F5-6000J2636H16GX2-TZ5NR-Specification">芝奇 · 这组内存的标签</a>
+<p class="lead">A game, browser and voice chat all use RAM. First ask whether they fit together. Then ask how long the CPU waits for data. Capacity answers the first question. Transfer rate, latency and the access pattern help answer the second.</p>
+<nav class="topic-links" aria-label="In this memory chapter"><a href="#memory-channels">Single, dual and quad channel</a> <a href="#cas-lab">Three DDR5 kits</a> <a href="#memory-clocks">AMD and Intel clock ratios</a> <a href="#timings">Primary and secondary timings</a> <a href="#dies">DRAM die revisions</a> <a href="#dimm-cooling">Memory fans</a></nav>
+<h3>Read a memory specification</h3>
+<div class="spec"><strong>2 × 16 GB　·　DDR5-6000　·　CL26-36-36-96</strong> <a class="cite" href="https://www.gskill.com/specification/165/390/1741936864/F5-6000J2636H16GX2-TZ5NR-Specification">G.Skill · label for this kit</a>
 </div>
-<p><strong>2 × 16 GB</strong> 是两根内存条，总容量 32 GB。主板有独立的内存通道，按主板说明把两根条分布到对应通道，控制器就可以同时搬更多数据。<strong>DDR5-6000</strong> 里的 6000 是每秒六十亿次传输，即 6000 MT/s。DDR 在时钟的上升沿和下降沿都传数据，因此对应约 <strong>3000 MHz 的 DRAM 时钟</strong>。监控显示 3000 MHz，和包装写 6000 MT/s 是同一工作状态的两种量法。<a class="cite" href="https://www.kingston.com/en/support/technical/products/gaming-memory">金士顿 · DDR 时钟与传输率</a>
+<p><strong>2 × 16 GB</strong> means two sticks totaling 32 GB. Distribute them across the independent channels as the motherboard manual specifies, and the controller can move more data at once. <strong>DDR5-6000</strong> means six billion transfers per second, or 6000 MT/s. DDR transfers data on both edges of the clock, so the corresponding clock is about <strong>3000 MHz</strong>. A monitor reporting 3000 MHz and a box advertising 6000 MT/s describe the same operating point. <a class="cite" href="https://www.kingston.com/en/support/technical/products/gaming-memory">Kingston · DDR clock versus transfer rate</a>
 </p>
-<p><strong>带宽</strong>问「一秒能搬多少」，<strong>延迟</strong>问「发出这一次请求，要等多久才见到数据」。成批搬连续数据看重前者。游戏逻辑如果要拿到一个角色的位置，才知道下一个对象去哪里找，就特别容易受后者影响。</p>
-<h3 id="memory-channels">单通道、双通道、四通道，数的是哪一个？</h3>
-<p>把一块常见四槽桌面主板转正，CPU 右边的插槽可能标着 <b>A1、A2、B1、B2</b>。字母是它接到 CPU 内存控制器的<strong>通道</strong>，数字是同一通道上的槽位。以 Ryzen 7 9800X3D 为例，CPU 提供两条内存通道。内存控制器能把不同的访问分散到 A、B 两边，让两条通道并行传输。</p>
+<p><strong>Bandwidth</strong> asks how much data can move in a second. <strong>Latency</strong> asks how long one request waits for its data. Long sequential transfers favor bandwidth. Game code that needs one character's position before it knows which object to fetch next can be particularly sensitive to latency.</p>
+<h3 id="memory-channels">What does single, dual or quad channel count?</h3>
+<p>Look at a typical four-slot desktop board. The sockets beside the CPU may read <b>A1, A2, B1 and B2</b>. The letter identifies the memory <strong>channel</strong> wired to the CPU controller. The number distinguishes slots on that channel. A Ryzen 7 9800X3D has two channels. Its controller can distribute requests across A and B so both transfer data in parallel.</p>
 <div class="lab" id="channel-lab">
 <div class="lab-top">
-<h4>同样跑 DDR5-6000，换一种插法</h4>
+<h4>Same DDR5-6000, different slots</h4>
 </div>
-<p class="note">图中每条平台通道按 64 位有效数据宽度计算。假设各组合都能稳定在 6000 MT/s，数字是理论峰值。<span class="when-interactive">点选一种插法看槽位和结果。</span>
+<p class="note">Each platform channel here carries 64 data bits. Assume every layout is stable at 6000 MT/s. The figures are theoretical peaks. <span class="when-interactive">Select a layout to see the slots and bandwidth.</span>
 </p>
-<div class="controls" role="group" aria-label="内存平台与插法" aria-controls="channel-output"><button type="button" data-channel="one" aria-pressed="false">桌面 · 单根</button><button type="button" data-channel="two" aria-pressed="true">桌面 · 跨通道两根</button><button type="button" data-channel="same" aria-pressed="false">桌面 · 同通道两根</button><button type="button" data-channel="foursticks" aria-pressed="false">桌面 · 四根</button><button type="button" data-channel="quad" aria-pressed="false">工作站 · 四通道</button>
+<div class="controls" role="group" aria-label="Platform and DIMM layout" aria-controls="channel-output"><button type="button" data-channel="one" aria-pressed="false">Desktop · one DIMM</button><button type="button" data-channel="two" aria-pressed="true">Desktop · one per channel</button><button type="button" data-channel="same" aria-pressed="false">Desktop · both on A</button><button type="button" data-channel="foursticks" aria-pressed="false">Desktop · four DIMMs</button><button type="button" data-channel="quad" aria-pressed="false">Workstation · four channels</button>
 </div>
 <div id="channel-output" aria-live="polite">
 <div class="channel-case" data-channel-view="one">
-<h5>A2 装一根，启用通道 A</h5>
+<h5>One DIMM in A2 enables channel A</h5>
 <div class="channel-banks" style="--banks:2">
-<div class="bank live"><b>通道 A</b><span class="dslot "><i aria-hidden="true"></i>A1 · 空</span><span class="dslot filled"><i aria-hidden="true"></i>A2 · 已插</span>
+<div class="bank live"><b>Channel A</b><span class="dslot "><i aria-hidden="true"></i>A1 · empty</span><span class="dslot filled"><i aria-hidden="true"></i>A2 · filled</span>
 </div>
-<div class="bank idle"><b>通道 B</b><span class="dslot "><i aria-hidden="true"></i>B1 · 空</span><span class="dslot "><i aria-hidden="true"></i>B2 · 空</span>
+<div class="bank idle"><b>Channel B</b><span class="dslot "><i aria-hidden="true"></i>B1 · empty</span><span class="dslot "><i aria-hidden="true"></i>B2 · empty</span>
 </div>
 </div>
-<p class="channel-result"><strong>单通道 · 48 GB/s</strong> 一根 32 GB 内存条放在 A2。CPU 可使用通道 A 的 64 位数据宽度。</p>
+<p class="channel-result"><strong>Single channel · 48 GB/s</strong> One 32 GB DIMM in A2 gives the CPU channel A's 64-bit data path.</p>
 </div>
 <div class="channel-case" data-channel-view="two">
-<h5>A2、B2 各装一根，A、B 都能传数据</h5>
+<h5>One DIMM each in A2 and B2 lets both channels transfer</h5>
 <div class="channel-banks" style="--banks:2">
-<div class="bank live"><b>通道 A</b><span class="dslot "><i aria-hidden="true"></i>A1 · 空</span><span class="dslot filled"><i aria-hidden="true"></i>A2 · 已插</span>
+<div class="bank live"><b>Channel A</b><span class="dslot "><i aria-hidden="true"></i>A1 · empty</span><span class="dslot filled"><i aria-hidden="true"></i>A2 · filled</span>
 </div>
-<div class="bank live"><b>通道 B</b><span class="dslot "><i aria-hidden="true"></i>B1 · 空</span><span class="dslot filled"><i aria-hidden="true"></i>B2 · 已插</span>
+<div class="bank live"><b>Channel B</b><span class="dslot "><i aria-hidden="true"></i>B1 · empty</span><span class="dslot filled"><i aria-hidden="true"></i>B2 · filled</span>
 </div>
 </div>
-<p class="channel-result"><strong>双通道 · 96 GB/s</strong> 两根 16 GB 分装 A2、B2，总容量仍是 32 GB。两条通道可以同时搬各自的数据。常见四槽桌面主板优先推荐这对槽位，实际顺序查主板手册。</p>
+<p class="channel-result"><strong>Dual channel · 96 GB/s</strong> Two 16 GB DIMMs in A2 and B2 still total 32 GB. Each channel can move its own data at the same time. Many four-slot boards recommend this pair first. Check your board's manual.</p>
 </div>
 <div class="channel-case" data-channel-view="same">
-<h5>A1、A2 同属通道 A，B 侧仍空着</h5>
+<h5>A1 and A2 share channel A. Channel B is empty.</h5>
 <div class="channel-banks" style="--banks:2">
-<div class="bank live"><b>通道 A</b><span class="dslot filled"><i aria-hidden="true"></i>A1 · 已插</span><span class="dslot filled"><i aria-hidden="true"></i>A2 · 已插</span>
+<div class="bank live"><b>Channel A</b><span class="dslot filled"><i aria-hidden="true"></i>A1 · filled</span><span class="dslot filled"><i aria-hidden="true"></i>A2 · filled</span>
 </div>
-<div class="bank idle"><b>通道 B</b><span class="dslot "><i aria-hidden="true"></i>B1 · 空</span><span class="dslot "><i aria-hidden="true"></i>B2 · 空</span>
+<div class="bank idle"><b>Channel B</b><span class="dslot "><i aria-hidden="true"></i>B1 · empty</span><span class="dslot "><i aria-hidden="true"></i>B2 · empty</span>
 </div>
 </div>
-<p class="channel-result"><strong>单通道 · 48 GB/s</strong> 同样两根 16 GB，如果主板能用此组合启动，两个插槽仍共用 A 通道对外的数据宽度。调换一根的位置就会改变可用通道数。</p>
+<p class="channel-result"><strong>Single channel · 48 GB/s</strong> If the board boots with both 16 GB DIMMs on A, both slots share the external width of one channel. Moving one stick changes the active channel count.</p>
 </div>
 <div class="channel-case" data-channel-view="foursticks">
-<h5>A、B 仍只有两条，各接两根 DIMM</h5>
+<h5>Two channels, A and B, each with two DIMMs</h5>
 <div class="channel-banks" style="--banks:2">
-<div class="bank live"><b>通道 A</b><span class="dslot filled"><i aria-hidden="true"></i>A1 · 已插</span><span class="dslot filled"><i aria-hidden="true"></i>A2 · 已插</span>
+<div class="bank live"><b>Channel A</b><span class="dslot filled"><i aria-hidden="true"></i>A1 · filled</span><span class="dslot filled"><i aria-hidden="true"></i>A2 · filled</span>
 </div>
-<div class="bank live"><b>通道 B</b><span class="dslot filled"><i aria-hidden="true"></i>B1 · 已插</span><span class="dslot filled"><i aria-hidden="true"></i>B2 · 已插</span>
+<div class="bank live"><b>Channel B</b><span class="dslot filled"><i aria-hidden="true"></i>B1 · filled</span><span class="dslot filled"><i aria-hidden="true"></i>B2 · filled</span>
 </div>
 </div>
-<p class="channel-result"><strong>双通道 · 96 GB/s</strong> 四根 16 GB 提供 64 GB 容量。每通道接两根会增加电气负担，实际能稳定运行的传输率可能降低。这里为比较通道宽度，仍按同一 6000 MT/s 换算。</p>
+<p class="channel-result"><strong>Dual channel · 96 GB/s</strong> Four 16 GB DIMMs give 64 GB. Two DIMMs per channel increase electrical loading and may lower the highest stable rate. The calculation holds the rate at 6000 MT/s to isolate channel width.</p>
 </div>
 <div class="channel-case" data-channel-view="quad">
-<h5>Threadripper 9980X，A、B、C、D 各接一根</h5>
+<h5>Threadripper 9980X with one DIMM each on A, B, C and D</h5>
 <div class="channel-banks" style="--banks:4">
-<div class="bank live"><b>通道 A</b><span class="dslot filled"><i aria-hidden="true"></i>A · 已插</span>
+<div class="bank live"><b>Channel A</b><span class="dslot filled"><i aria-hidden="true"></i>A · filled</span>
 </div>
-<div class="bank live"><b>通道 B</b><span class="dslot filled"><i aria-hidden="true"></i>B · 已插</span>
+<div class="bank live"><b>Channel B</b><span class="dslot filled"><i aria-hidden="true"></i>B · filled</span>
 </div>
-<div class="bank live"><b>通道 C</b><span class="dslot filled"><i aria-hidden="true"></i>C · 已插</span>
+<div class="bank live"><b>Channel C</b><span class="dslot filled"><i aria-hidden="true"></i>C · filled</span>
 </div>
-<div class="bank live"><b>通道 D</b><span class="dslot filled"><i aria-hidden="true"></i>D · 已插</span>
-</div>
-</div>
-<p class="channel-result"><strong>四通道 · 192 GB/s</strong> 以支持四通道的 Threadripper 9980X 为例，把兼容的内存按 TRX50 主板手册分布到四个独立通道。图按通道标记，实际插槽标号和桌面板可以不同。</p>
+<div class="bank live"><b>Channel D</b><span class="dslot filled"><i aria-hidden="true"></i>D · filled</span>
 </div>
 </div>
+<p class="channel-result"><strong>Quad channel · 192 GB/s</strong> The Threadripper 9980X supports four channels. Populate compatible DIMMs across all four according to the TRX50 board manual. The diagram labels channels. Actual socket names vary.</p>
 </div>
-<p><strong>一条通道有多宽？</strong> 64 位就是每次传 8 字节。6000 × 8 ÷ 1000 = <b>48 GB/s</b>，开两条理论上是 <b>96 GB/s</b>，开四条是 <b>192 GB/s</b>。单根普通 DDR5 DIMM 内部又把 64 位分成两个独立的 <b>32 位子通道</b>，便于分别安排请求。监控软件若写「4 × 32-bit」，在两条桌面内存上可对应两条 64 位平台通道。照这个口径，真正四通道是四组 64 位。</p>
-<p><strong>换到游戏里会怎样？</strong> 带宽不足而 CPU 正在成批取数据时，多通道可以缩短等待。如果主要在等显卡绘图，或一次取数的地址依赖上一次结果，传输上限翻倍对 FPS 的帮助就会小得多。四通道工作站则常有几十个核心一起读写，这时更多通道很容易派上用场。<a class="cite" href="https://rog.asus.com/support/faq/1049387/">华硕 · A2 / B2 实物安装图</a><a class="cite" href="https://www.kingston.com/en/blog/pc-performance/ddr5-overview">金士顿 · DDR5 的两个 32 位子通道</a><a class="cite" href="https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-7-9800x3d.html">AMD · 9800X3D 内存通道与条数</a><a class="cite" href="https://www.amd.com/en/products/processors/ryzen-threadripper/9000-series/amd-ryzen-threadripper-9980x.html">AMD · 9980X 四通道</a>
+</div>
+</div>
+<p><strong>How wide is one channel?</strong> A 64-bit channel moves 8 bytes per transfer. 6000 × 8 ÷ 1000 = <b>48 GB/s</b>. Two channels can theoretically deliver <b>96 GB/s</b> and four can deliver <b>192 GB/s</b>. A regular DDR5 DIMM splits its 64 data bits internally into two independent <b>32-bit subchannels</b> so requests can be scheduled separately. A utility showing “4 × 32-bit” for two desktop DIMMs can therefore describe two 64-bit platform channels. Four full platform channels would be four groups of 64 bits.</p>
+<p><strong>What changes in a game?</strong> When the CPU is fetching data in bulk and running out of bandwidth, more channels can shorten the wait. If it is waiting for the GPU or chasing one dependent address after another, doubling peak bandwidth may barely affect FPS. Workstations with dozens of cores reading and writing simultaneously can use extra channels more readily. <a class="cite" href="https://rog.asus.com/support/faq/1049387/">ASUS · installing DIMMs in A2 and B2</a> <a class="cite" href="https://www.kingston.com/en/blog/pc-performance/ddr5-overview">Kingston · DDR5's two 32-bit subchannels</a> <a class="cite" href="https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-7-9800x3d.html">AMD · 9800X3D channels and DIMM population</a> <a class="cite" href="https://www.amd.com/en/products/processors/ryzen-threadripper/9000-series/amd-ryzen-threadripper-9980x.html">AMD · four channels on the 9980X</a>
 </p>
 <div class="lab" id="cas-lab">
   <div class="lab-top">
-<h3>三组 DDR5，哪组传得多，哪组先返回？</h3><span class="labno">MT/s · ns · GB/s</span>
+<h3>Which DDR5 kit moves more data, and which returns the first word sooner?</h3><span class="labno">MT/s · ns · GB/s</span>
 </div>
-  <p class="note">玩家写的「8400 C34」就是 DDR5-8400 CL34。CL 是从读列命令到首个数据返回所需的时钟周期数。假设两条 64 位数据通道均已启用。<span class="when-interactive">点选规格，比较一次读列的等待和连续传输的理论上限。</span>
+  <p class="note">“8400 C34” means DDR5-8400 CL34. CAS latency counts clock cycles from a column-read command to the first data. Assume two active 64-bit channels. <span class="when-interactive">Select a kit to compare its column-read delay and theoretical streaming bandwidth.</span>
 </p>
-  <div class="controls" role="group" aria-label="选择 DDR5 规格" aria-controls="cas-output">
+  <div class="controls" role="group" aria-label="Select a DDR5 profile" aria-controls="cas-output">
     <button type="button" data-profile="8400,34" aria-pressed="false">8400 · CL34</button>
     <button type="button" data-profile="6400,28" aria-pressed="false">6400 · CL28</button>
     <button type="button" data-profile="6000,26" aria-pressed="true">6000 · CL26</button>
@@ -99,9 +99,9 @@
 </div>
   <div class="table-wrap ram-specs">
 <table>
-<caption>三组标称参数的理论换算</caption>
+<caption>Theoretical values for three rated profiles</caption>
 <thead>
-<tr><th scope="col">DDR5 规格</th><th scope="col">实际时钟 MCLK</th><th scope="col">CAS 首字延迟</th><th scope="col">双通道峰值带宽</th>
+<tr><th scope="col">DDR5 profile</th><th scope="col">DRAM clock (MCLK)</th><th scope="col">CAS first-word latency</th><th scope="col">Dual-channel peak bandwidth</th>
 </tr>
 </thead>
 <tbody>
@@ -114,79 +114,79 @@
   </tbody>
 </table>
 </div>
-  <p class="note">CAS 延迟 = CL × 2000 ÷ 传输率（MT/s）。带宽按两条通道合计 16 字节宽计算，例如 8400 × 16 ÷ 1000 = 134.4 GB/s。前者只计已打开的目标行从发出读列命令到首个数据返回的时间，后者是连续传输的理论上限。<a class="cite" href="https://www.kingston.com/en/blog/gaming/cas-latency-cl-ram-timing-explained">金士顿 · CL 与时钟换算</a>
+  <p class="note">CAS latency in ns = CL × 2000 ÷ transfer rate in MT/s. Two channels move 16 bytes per transfer in total, so 8400 × 16 ÷ 1000 = 134.4 GB/s. CAS covers the interval from a column read on an already open row to its first data. Peak bandwidth assumes a continuous stream. <a class="cite" href="https://www.kingston.com/en/blog/gaming/cas-latency-cl-ram-timing-explained">Kingston · converting CL and clock into time</a>
 </p>
 </div>
-<p><strong>这些条子插上去，就能按盒子上的速度跑吗？</strong> 先看 CPU 对特定插法的额定支持，再看套条的 XMP 或 EXPO 配置。以 9800X3D 为例，两根单 Rank 的官方规格是 DDR5-5600，插满四根单 Rank 则为 DDR5-3600。Rank 是一根条上一起被选中传数据的一组颗粒。Intel 标出的 DDR5 最高支持速率，14900K 为 5600 MT/s，285K 为 6400 MT/s，内存类型和插法仍有影响。上表用三个给定档位演算。能否在某台机器上稳定跑到那个速率、那个 CL，取决于整个平台。<a class="cite" href="https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-7-9800x3d.html">AMD · 按条数与 Rank 列出的内存规格</a><a class="cite" href="https://www.intel.com/content/www/us/en/products/sku/236773/intel-core-i9-processor-14900k-36m-cache-up-to-6-00-ghz/specifications.html">Intel · 14900K 内存规格</a><a class="cite" href="https://www.intel.com/content/www/us/en/products/sku/241060/intel-core-ultra-9-processor-285k-36m-cache-up-to-5-70-ghz/specifications.html">Intel · 285K 内存规格</a></p>
-<h3 id="memory-clocks">同一对内存，插在 AMD 和 Intel 上会怎样？</h3>
-<p>再追一步。芯片里的内存控制器要先接下请求，内存条才会按自己的时钟读数据。「同步」和「分频」说的是<strong>控制器时钟与 DRAM 实际时钟的比例</strong>。看 BIOS 或监控时，先找这两个数，用实际时钟做除法。</p>
+<p><strong>Will a kit run at its advertised speed once installed?</strong> Check the CPU's specification for your DIMM layout, then the kit's XMP or EXPO profile. The 9800X3D is rated for DDR5-5600 with two single-rank DIMMs and DDR5-3600 with four. A rank is a group of chips selected together for a transfer. Intel lists up to DDR5-5600 on the 14900K and DDR5-6400 on the 285K, subject to memory type and population. The three profiles above are arithmetic examples. Their stable rate and CL depend on the whole system. <a class="cite" href="https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-7-9800x3d.html">AMD · memory specs by DIMM count and rank</a> <a class="cite" href="https://www.intel.com/content/www/us/en/products/sku/236773/intel-core-i9-processor-14900k-36m-cache-up-to-6-00-ghz/specifications.html">Intel · 14900K memory specifications</a> <a class="cite" href="https://www.intel.com/content/www/us/en/products/sku/241060/intel-core-ultra-9-processor-285k-36m-cache-up-to-5-70-ghz/specifications.html">Intel · 285K memory specifications</a></p>
+<h3 id="memory-clocks">How can the same kit behave differently on AMD and Intel?</h3>
+<p>The integrated memory controller accepts the request, then the DIMM reads at its own clock. Synchronous and divided operation describe the <strong>ratio of controller clock to actual DRAM clock</strong>. Find those two frequencies in firmware or monitoring software and divide the clocks in MHz.</p>
 <figure class="clock-strip">
-<figcaption>用同一段时间，数一数时钟节拍</figcaption>
-<div><b>DRAM 参考</b><span class="ticks" aria-hidden="true"><i class="tick"></i><i class="tick"></i><i class="tick"></i><i class="tick"></i><i class="tick"></i><i class="tick"></i><i class="tick"></i><i class="tick"></i></span><small>8 拍</small>
+<figcaption>Count clock ticks over the same interval</figcaption>
+<div><b>DRAM reference</b><span class="ticks" aria-hidden="true"><i class="tick"></i><i class="tick"></i><i class="tick"></i><i class="tick"></i><i class="tick"></i><i class="tick"></i><i class="tick"></i><i class="tick"></i></span><small>8 cycles</small>
 </div>
-<div><b>1∶1 控制器</b><span class="ticks" aria-hidden="true"><i class="tick"></i><i class="tick"></i><i class="tick"></i><i class="tick"></i><i class="tick"></i><i class="tick"></i><i class="tick"></i><i class="tick"></i></span><small>8 拍</small>
+<div><b>1:1 controller</b><span class="ticks" aria-hidden="true"><i class="tick"></i><i class="tick"></i><i class="tick"></i><i class="tick"></i><i class="tick"></i><i class="tick"></i><i class="tick"></i><i class="tick"></i></span><small>8 cycles</small>
 </div>
-<div><b>1∶2 控制器</b><span class="ticks" aria-hidden="true"><i class="tick"></i><i></i><i class="tick"></i><i></i><i class="tick"></i><i></i><i class="tick"></i><i></i></span><small>4 拍</small>
+<div><b>1:2 controller</b><span class="ticks" aria-hidden="true"><i class="tick"></i><i></i><i class="tick"></i><i></i><i class="tick"></i><i></i><i class="tick"></i><i></i></span><small>4 cycles</small>
 </div>
-<div><b>1∶4 控制器</b><span class="ticks" aria-hidden="true"><i class="tick"></i><i></i><i></i><i></i><i class="tick"></i><i></i><i></i><i></i></span><small>2 拍</small>
+<div><b>1:4 controller</b><span class="ticks" aria-hidden="true"><i class="tick"></i><i></i><i></i><i></i><i class="tick"></i><i></i><i></i><i></i></span><small>2 cycles</small>
 </div>
-<p class="note">色块标记时钟周期的起点。控制器在半速时每过两个 DRAM 周期走一拍。DDR 数据在时钟的双边沿传输。</p>
+<p class="note">Each block marks the start of a clock cycle. A half-speed controller ticks once every two DRAM cycles. DDR data transfers on both DRAM clock edges.</p>
 </figure>
 <div class="table-wrap">
 <table>
 <thead>
-<tr><th scope="col">平台与档位</th><th scope="col">把时钟对上</th><th scope="col">怎样理解</th>
+<tr><th scope="col">Platform and ratio</th><th scope="col">Match the clocks</th><th scope="col">What it means</th>
 </tr>
 </thead>
 <tbody>
-<tr><th scope="row">AMD AM5<br>UCLK = MCLK</th><td>6000 时为 3000 / 3000 MHz。6400 若能同步稳定，则为 3200 / 3200 MHz。</td><td>UCLK 是控制器时钟，MCLK 是 DRAM 时钟。两边同拍，常有利于访问延迟。FCLK 是内部互连时钟，AM5 上可独立运行。</td>
+<tr><th scope="row">AMD AM5<br>UCLK = MCLK</th><td>At 6000, the clocks are 3000 / 3000 MHz. If 6400 runs stably in sync, they are 3200 / 3200 MHz.</td><td>UCLK is the controller clock and MCLK is the DRAM clock. Running together often helps access latency. FCLK clocks the internal fabric and can run independently on AM5.</td>
 </tr>
-<tr><th scope="row">AMD AM5<br>UCLK = MCLK/2</th><td>若 8400 采用半速控制器，UCLK 是 2100 MHz，MCLK 是 4200 MHz。</td><td>内存传输率升高，控制器却比 6000 同步时慢。连续吞吐和游戏里的随机访问可能呈现不同结果。</td>
+<tr><th scope="row">AMD AM5<br>UCLK = MCLK/2</th><td>At 8400 with a half-speed controller, UCLK is 2100 MHz and MCLK is 4200 MHz.</td><td>The DIMM transfers faster, but the controller is slower than at synchronous 6000. Streaming and random game accesses can favor different profiles.</td>
 </tr>
-<tr><th scope="row">Intel DDR5<br>Gear 2 / Gear 4</th><td>同样以 8400 为例。Gear 2 的控制器是 2100 MHz，Gear 4 是 1050 MHz，DRAM 均为 4200 MHz。</td><td>在 14900K、285K 这类平台上，选择 Gear 要看实际工作档位。看到 8400 只知道传输率，还看不出控制器选了哪档。</td>
+<tr><th scope="row">Intel DDR5<br>Gear 2 / Gear 4</th><td>At 8400, Gear 2 clocks the controller at 2100 MHz and Gear 4 at 1050 MHz. DRAM runs at 4200 MHz in both cases.</td><td>On the 14900K and 285K, check the active gear for the selected profile. Knowing the 8400 transfer rate alone leaves the controller clock undetermined.</td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>三组里，8400 CL34 在纸面上既有最高带宽，也有最短的 CAS 首字延迟。要回答「我的游戏哪组快」，还要核对控制器分频、其他时序和实际稳定性。AMD 同步能稳定到哪里、Intel 在所选 Gear 下能跑到哪里，都受具体 CPU 的 IMC、主板、固件、内存条数与颗粒影响。9800X3D 如果多次在 L3 命中，这些内存差别也只有在真正访问 DRAM 时才会显现出来。<a class="cite" href="https://dlcdnets.asus.com/pub/ASUS/mb/SocketAM5/ROG_STRIX_B650E-E_GAMING_WIFI/E22060_ROG_STRIX_B650_Series_BIOS_Manual_EM_WEB.pdf#page=73">华硕 · AM5 时钟选项</a><a class="cite" href="https://edc.intel.com/content/www/us/en/design/products/platforms/details/raptor-lake-s/13th-generation-core-processors-datasheet-volume-1-of-2/014/sagv-points/">Intel · 14 代控制器分频</a><a class="cite" href="https://edc.intel.com/content/www/us/en/design/products/platforms/details/arrow-lake-s/core-ultra-200s-series-processors-datasheet-volume-1-of-2/007/sagv-points">Intel · 200S Gear 2 / Gear 4</a>
+<p>Of these profiles, 8400 CL34 has both the highest peak bandwidth and shortest calculated CAS time. To predict a game result, check controller ratio, other timings and stability. The CPU's IMC, board, firmware, DIMM count and chips all influence how far AMD can run in sync and how far Intel can go in a given gear. When a 9800X3D finds data in its L3, a DRAM timing difference is only exposed on accesses that actually reach memory. <a class="cite" href="https://dlcdnets.asus.com/pub/ASUS/mb/SocketAM5/ROG_STRIX_B650E-E_GAMING_WIFI/E22060_ROG_STRIX_B650_Series_BIOS_Manual_EM_WEB.pdf#page=73">ASUS · AM5 clock options</a> <a class="cite" href="https://edc.intel.com/content/www/us/en/design/products/platforms/details/raptor-lake-s/13th-generation-core-processors-datasheet-volume-1-of-2/014/sagv-points/">Intel · 14th-generation controller ratios</a> <a class="cite" href="https://edc.intel.com/content/www/us/en/design/products/platforms/details/arrow-lake-s/core-ultra-200s-series-processors-datasheet-volume-1-of-2/007/sagv-points">Intel · 200S Gear 2 / Gear 4</a>
 </p>
 <details class="fold" id="timings">
-<summary>26-36-36-96 怎么读？主时序和「小参」都在等什么？</summary>
+<summary>What do 26-36-36-96 and the secondary timings mean?</summary>
 <div class="inside">
-  <p>DRAM 的存储体内部按行、列组织数据，一个存储体一次打开一行。访问同一行可以直接读列，换到另一行则要先关旧行、开新行。标签常按 <b>tCL–tRCD–tRP–tRAS</b> 排列，这个顺序和实际发命令的顺序是两回事。</p>
+  <p>DRAM banks organize data in rows and columns. A bank has one open row at a time. A hit in that row can proceed to a column read. Switching rows requires closing the old row and opening the new one. Labels commonly list <b>tCL–tRCD–tRP–tRAS</b>. The printed order differs from the order in which commands must execute.</p>
   <div class="table-wrap">
 <table>
 <thead>
-<tr><th scope="col">示例主时序</th><th scope="col">约束的动作</th>
+<tr><th scope="col">Example primary timing</th><th scope="col">Operation it constrains</th>
 </tr>
 </thead>
 <tbody>
-    <tr><th scope="row">tCL · 26</th><td>已开行上发出读列命令，到首个数据返回。</td>
+    <tr><th scope="row">tCL · 26</th><td>From a column read on an open row until the first data returns.</td>
 </tr>
-    <tr><th scope="row">tRCD · 36</th><td>激活一行后，到允许读写该行的列。</td>
+    <tr><th scope="row">tRCD · 36</th><td>From activating a row until its columns can be read or written.</td>
 </tr>
-    <tr><th scope="row">tRP · 36</th><td>发出预充电命令关闭旧行，到可以激活同一存储体的新行。</td>
+    <tr><th scope="row">tRP · 36</th><td>From a precharge closing the old row until another row in the same bank can be activated.</td>
 </tr>
-    <tr><th scope="row">tRAS · 96</th><td>一行激活后，最少要保持多久才允许预充电。</td>
+    <tr><th scope="row">tRAS · 96</th><td>Minimum time an activated row must stay open before precharge.</td>
 </tr>
   </tbody>
 </table>
 </div>
-  <p>玩家说的<strong>「小参」</strong>是这些主时序之外的其他时序。例如 <b>tRFC</b> 是一次刷新占用相关存储体的时间，<b>tREFI</b> 是两次刷新之间的平均间隔，<b>tFAW</b> 是「四次激活窗口」，同一组内存芯片在这个长度的窗口内最多安排四次行激活。这里有「动作持续多久」，也有「两次动作隔多久」，调同一个方向会有不同含义。<a class="cite" href="https://docs.amd.com/r/en-US/68886-ryzen-master-user-guide/DRAM-Timing-Configuration">AMD Ryzen Master · DRAM 时序名称</a><a class="cite" href="https://in.micron.com/content/dam/micron/global/public/products/white-paper/ddr5-new-features-white-paper.pdf">美光 · DDR5 刷新机制</a>
+  <p>Beyond the primary timings, <strong>subtimings</strong> govern other operations. For example, <b>tRFC</b> measures how long a refresh occupies the affected banks, <b>tREFI</b> is the average interval between refreshes, and <b>tFAW</b> is the four-activate window. At most four row activations can be scheduled for the relevant device in that window. Some timings are durations and others are intervals, so increasing each one has a different effect. <a class="cite" href="https://docs.amd.com/r/en-US/68886-ryzen-master-user-guide/DRAM-Timing-Configuration">AMD Ryzen Master · DRAM timing names</a> <a class="cite" href="https://in.micron.com/content/dam/micron/global/public/products/white-paper/ddr5-new-features-white-paper.pdf">Micron · DDR5 refresh</a>
 </p>
 </div>
 </details>
 <details class="fold" id="dies">
-<summary>内存条上的颗粒是什么？海力士 A-die、M-die 怎么认？</summary>
+<summary>What are A-die and M-die on a memory stick?</summary>
 <div class="inside">
-  <p>一根内存条是电路板和多颗 DRAM 芯片组成的模组。平时说的<strong>内存颗粒</strong>是板上的 DRAM 芯片，<strong>die</strong> 指封装里的硅片。DDR5 玩家说「海力士 A-die、M-die」，说的是 SK hynix 特定产品和密度下的颗粒版本。版本影响它容易达到的速率和时序，整机能否稳定还取决于处理器的 IMC、主板布线、固件和安装条数。</p>
-  <p>例如 NZXT 同一块主板的兼容列表中，既有 <b>16 GB、7200 MT/s 的 A-die</b>，也有 <b>24 GB、8000 MT/s 的 M-die</b>。先对照整条内存的完整料号、容量和测试平台，再解释那个字母。包装上的 <b>XMP / EXPO</b> 是厂家写入的速率、时序和电压组合，实际运行值可在系统里核对。<a class="cite" href="https://cdn-g.nzxt.com/dl/1735898204-memory-qvl_250103-n9-x870e-amd-ryzen-9000-series.pdf">NZXT · 内存兼容列表</a><a class="cite" href="https://www.intel.com/content/www/us/en/gaming/extreme-memory-profile-xmp.html">Intel · XMP 配置</a><a class="cite" href="https://www.amd.com/en/products/processors/technologies/expo.html">AMD · EXPO 配置</a>
+  <p>A DIMM is a circuit board carrying multiple DRAM chips. The <strong>memory chips</strong> are the packaged devices on the board. A <strong>die</strong> is the piece of silicon inside a package. In DDR5 discussions, SK hynix A-die and M-die describe die revisions within particular products and densities. They influence attainable rates and timings. The CPU's IMC, board layout, firmware and number of DIMMs also affect stability.</p>
+  <p>For example, one NZXT motherboard's compatibility list includes both a <b>16 GB, 7200 MT/s A-die module</b> and a <b>24 GB, 8000 MT/s M-die module</b>. Match the full module part number, capacity and test platform before drawing conclusions from the letter. The <b>XMP / EXPO</b> profiles on the box specify combinations of rate, timings and voltage. Check the running values on your own machine. <a class="cite" href="https://cdn-g.nzxt.com/dl/1735898204-memory-qvl_250103-n9-x870e-amd-ryzen-9000-series.pdf">NZXT · memory compatibility list</a> <a class="cite" href="https://www.intel.com/content/www/us/en/gaming/extreme-memory-profile-xmp.html">Intel · XMP profiles</a> <a class="cite" href="https://www.amd.com/en/products/processors/technologies/expo.html">AMD · EXPO profiles</a>
 </p>
 </div>
 </details>
 
-<h3 id="dimm-cooling">内存条上方的小风扇有什么用？</h3>
-<p>内存条上的金属片把颗粒产生的热扩散开，小风扇再让空气流过散热片和供电区域，把热带走。跑 8400 CL34 这类高频配置，或把刷新等小参收得很紧时，长时间游戏后机箱里的热空气可能让原本就很小的稳定余量进一步缩小。DRAM 需要靠刷新留住电荷，所以有的配置冷机能进桌面，热起来后才在内存测试中报错。</p>
-<p>想知道风扇对这台机器有没有帮助，可以固定频率、时序和机箱风扇，在同一持续负载下对照内存条温度（有传感器时）和错误记录。已有良好风道、热机也稳定的配置，加风扇主要改变温度和噪声。在同一档位，风扇不会让 8400 MT/s 变成更高传输率。若限制来自 CPU 的 IMC 或主板信号，吹凉颗粒也解决不了那段链路。<a class="cite" href="https://rog-forum.asus.com/t5/push-the-limits/dram-temperatures-and-stability/ba-p/1148317">华硕 ROG · DDR5 温度与主动散热对照</a>
+<h3 id="dimm-cooling">What does a fan over the DIMMs do?</h3>
+<p>A DIMM's heat spreader distributes heat from the chips. A fan moves air over the spreader and power circuitry. With settings such as 8400 CL34 or tight refresh timings, warmer case air during a long game can shrink an already small stability margin. DRAM needs refresh to retain charge. A system may reach the desktop cold and show memory errors only after it warms up.</p>
+<p>Hold clocks, timings and case fan speeds constant. Compare DIMM temperatures, if sensors are available, and error counts under the same sustained workload. A system already stable when warm may mainly change in temperature and noise. At the same profile the transfer rate remains 8400 MT/s. Cooling the DIMMs also cannot fix a limit in the CPU's IMC or the board's signal path. <a class="cite" href="https://rog-forum.asus.com/t5/push-the-limits/dram-temperatures-and-stability/ba-p/1148317">ASUS ROG · DDR5 temperature and active cooling tests</a>
 </p>
 </section>

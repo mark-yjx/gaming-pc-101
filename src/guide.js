@@ -9,11 +9,11 @@
     casOutput.querySelector(".formula").textContent =
       cl + " × 2000 ÷ " + rate + " ≈ " + ns + " ns";
     casOutput.querySelector(".result").textContent =
-      "DRAM 时钟 " +
+      "DRAM clock: " +
       rate / 2 +
-      " MHz。两条 64 位通道合计，每秒理论上限 " +
+      " MHz. Two 64-bit channels can transfer up to " +
       bandwidth +
-      " GB。";
+      " GB/s in theory.";
   }
 
   function showCase(group, key, value) {
@@ -25,16 +25,16 @@
   const vnSteps = {
     fetch: [
       "cpu",
-      "程序计数器指向下一条指令，控制器取回并译码。这里先读角色当前高度。",
+      "The program counter points to the next instruction. The control unit fetches and decodes it. Here the first operation reads the character’s height.",
     ],
     load: [
       "memory",
-      "读出当前高度 12 和位移 4，送入 CPU 寄存器。命中缓存时，读数可以在缓存层完成。",
+      "Load the current height (12) and displacement (4) into registers. A cache hit can supply the values.",
     ],
-    add: ["cpu", "运算器把寄存器里的 12 和 4 相加，结果 16 先留在寄存器里。"],
+    add: ["cpu", "The arithmetic unit adds 12 and 4. The result, 16, is held in a register."],
     write: [
       "memory",
-      "存回后，这个线程再读同一地址会看到高度 16。新值可以暂留缓存，后续绘图使用更新的位置。",
+      "After the store, this thread reads 16 at the same address. The value may stay in cache, ready for later rendering to use the new position.",
     ],
   };
 
@@ -61,7 +61,7 @@
     const [size, share] = samples[scale];
     showCase(output, "scale", scale);
     output.querySelector(".result").textContent =
-      scale + "% · 内部 " + size + " · 原生像素数的 " + share;
+      scale + "% · internal " + size + " · share of native pixels: " + share;
   }
 
   function enableChoices(lab, key, update) {
@@ -101,16 +101,16 @@
   const pipeNumber = document.getElementById("pipe-number");
   const pipeReadout = document.getElementById("pipe-readout");
   const actions = [
-    ["第 1 拍", "第一条指令刚取进来。"],
-    ["第 2 拍", "横坐标正在译码，高度正在取指。"],
-    ["第 3 拍", "横坐标正在执行，高度正在译码，冷却正在取指。还没有指令退休。"],
+    ["Cycle 1", "The first instruction has just been fetched."],
+    ["Cycle 2", "Position decodes and height is fetched."],
+    ["Cycle 3", "Position executes, height decodes and cooldown is fetched. No instruction has retired yet."],
     [
-      "第 4 拍",
-      "横坐标退休，高度正在执行，冷却正在译码，动画正在取指。四个阶段都在工作。",
+      "Cycle 4",
+      "Position retires, height executes, cooldown decodes and animation is fetched. All four stages are busy.",
     ],
-    ["第 5 拍", "高度退休，冷却正在执行，动画正在译码。累计完成两条。"],
-    ["第 6 拍", "冷却退休，动画正在执行。累计完成三条。"],
-    ["第 7 拍", "动画退休。四条指令全部完成。"],
+    ["Cycle 5", "Height retires, cooldown executes and animation decodes. Two instructions have finished."],
+    ["Cycle 6", "Cooldown retires and animation executes. Three instructions have finished."],
+    ["Cycle 7", "Animation retires. All four instructions have finished."],
   ];
   function selectCycle() {
     const cycle = Number(pipeClock.value);
@@ -120,7 +120,7 @@
     });
     pipeClock.setAttribute("aria-valuetext", label);
     pipeNumber.textContent = label;
-    pipeReadout.textContent = label + "，" + message;
+    pipeReadout.textContent = label + ". " + message;
   }
   pipeClock.addEventListener("input", selectCycle);
   selectCycle();
@@ -146,13 +146,13 @@
     ruler.style.setProperty("--off", ((period - onTime) / period) * 100 + "%");
     motionOutput.querySelector(".result").textContent =
       screenHz +
-      " Hz · 每帧 " +
+      " Hz · frame interval " +
       period.toFixed(2) +
-      " ms · 发光 " +
+      " ms · lit for " +
       onTime.toFixed(2) +
-      " ms · 理想追视模糊宽度约 " +
+      " ms · ideal tracking blur ≈ " +
       blur.toFixed(2) +
-      " 像素";
+      " pixels";
   }
 
   enableChoices(
@@ -179,11 +179,11 @@
     output.querySelector(".formula").textContent =
       dpi + " × " + sensitivity + " = " + edpi + " eDPI";
     output.querySelector(".result").textContent =
-      "移动一英寸产生约 " +
+      "One inch produces about " +
       dpi +
-      " 个原始计数。以第一组为基准，转角是 " +
+      " raw counts. Turn angle relative to the first profile: " +
       edpi / 960 +
-      " 倍。";
+      "×.";
   });
 
   function prepareFlipbook(book) {
@@ -209,7 +209,7 @@
       if (timer !== null) window.clearInterval(timer);
       timer = null;
       play.textContent =
-        current === frames.length - 1 ? "重新播放" : "播放动图";
+        current === frames.length - 1 ? "Replay" : "Play animation";
     }
     function step(direction) {
       draw(Math.min(frames.length - 1, Math.max(0, current + direction)), true);
@@ -223,7 +223,7 @@
         return;
       }
       if (current === frames.length - 1) draw(0, false);
-      play.textContent = "暂停";
+      play.textContent = "Pause";
       timer = window.setInterval(() => {
         draw(current + 1, false);
         if (current === frames.length - 1) pause();
@@ -265,7 +265,9 @@
       window.requestAnimationFrame(markChapter);
     }
   }
+  const languageLink = document.querySelector(".language-link");
   function revealDestination() {
+    languageLink.hash = window.location.hash;
     const target = document.getElementById(window.location.hash.slice(1));
     if (target) {
       let details = target.closest("details");

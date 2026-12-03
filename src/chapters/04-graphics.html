@@ -1,298 +1,298 @@
-<section class="chapter" id="graphics" data-nav="显卡、API 与画面设置" aria-labelledby="graphics-title">
+<section class="chapter" id="graphics" data-nav="GPU, APIs and graphics settings" aria-labelledby="graphics-title">
 <header class="chap-head"><span class="chapno" aria-hidden="true">@@NUMBER@@</span>
-<h2 class="title" id="graphics-title">显卡怎样把数据画成图</h2>
+<h2 class="title" id="graphics-title">How a graphics card turns data into a picture</h2>
 </header>
-<p class="lead">你把分辨率从 1920 × 1080 提到 3840 × 2160，横、纵各翻一倍，一张图的像素就变成四倍。人物的行走规则可以原样运行，给这些像素算颜色的工作却多了。这正是 CPU 和 GPU 分工的地方。</p>
-<nav class="topic-links" aria-label="显卡章节内导航"><a href="#rtx5090">RTX 5090 规格</a><a href="#api">DX 与 Vulkan</a><a href="#graphics-settings">游戏画面设置</a></nav>
-<h3>显卡上有谁在算，谁在存？</h3>
-<p><strong>GPU 核心</strong>是显卡上负责运算的芯片。里面有许多能并行工作的执行单元，运行叫作<strong>着色器</strong>的小程序，计算顶点位置、表面颜色、光照等。规格表里的 CUDA 核心或流处理器属于芯片内部的运算资源。跨品牌、跨架构比较，还要看每个单元能做什么，直接比个数很难预估游戏表现。<a class="cite" href="https://www.arm.com/glossary/gpus">Arm · GPU 的并行结构</a>
+<p class="lead">Go from 1920 × 1080 to 3840 × 2160 and both dimensions double. Each image now has four times as many pixels. Character movement can use the same rules while calculating colors for those pixels takes more work. That's one way to see the division between CPU and GPU.</p>
+<nav class="topic-links" aria-label="In this graphics chapter"><a href="#rtx5090">RTX 5090 specifications</a> <a href="#api">DirectX and Vulkan</a> <a href="#graphics-settings">Game graphics settings</a></nav>
+<h3>What computes, and where does it store its data?</h3>
+<p><strong>The GPU</strong> is the processor on the graphics card. Its many parallel execution units run small programs called <strong>shaders</strong> to calculate vertex positions, surface colors and lighting. CUDA cores and stream processors describe resources inside the chip. Their capabilities differ across brands and architectures, so simply comparing counts is a poor predictor of gaming performance. <a class="cite" href="https://www.arm.com/glossary/gpus">Arm · parallel structure of a GPU</a>
 </p>
-<p><strong>显存</strong>在独显上保存纹理、模型缓冲区、深度信息和正在生成的画面。材质档位调高后，显存需求常会上升。如果本地显存紧张，资源可能要在系统内存和显存之间搬来搬去，快速转身或进新区域时就可能顿一下。看见显存占用接近上限时，在同一路段降低一档材质，再看停顿有没有一起减少。<a class="cite" href="https://devblogs.microsoft.com/directx/gpus-in-the-task-manager/">微软 · 显存与共享内存</a>
+<p><strong>Video memory</strong> holds textures, model buffers, depth information and images being rendered. Higher texture settings often need more VRAM. If local VRAM gets tight, resources may move between system RAM and the card, causing a hitch on a quick turn or entry into a new area. If usage approaches capacity, drop textures one step and repeat the same route to see whether the hitches subside. <a class="cite" href="https://devblogs.microsoft.com/directx/gpus-in-the-task-manager/">Microsoft · dedicated and shared graphics memory</a>
 </p>
-<h3 id="rtx5090">用桌面 RTX 5090，读懂核心频率和显存频率</h3>
-<p>GeForce RTX 5090 规格表写着 <strong>21,760 个 CUDA 核心、2.41 GHz 加速频率</strong>。前者是 GPU 里的并行运算单元数量，后者是运算部分的时钟规格。卡上还有负责加速光线求交的 <strong>RT Core</strong>，以及为 DLSS 等 AI 运算提供加速的 <strong>Tensor Core</strong>。不同画面设置会用到这些单元的不同组合。</p>
-<div class="spec"><strong>28 Gb/s × 512 位 ÷ 8 = 1792 GB/s</strong><br>这张卡配 <b>32 GB GDDR7</b>。28 Gb/s 是每个数据引脚的有效数据率，512 位是总线位宽，8 个 bit 合成 1 个 byte，算得显存理论峰值约 1.792 TB/s。容量回答「放得下多少」，带宽回答「一秒能搬多少」。例如 GPU-Z 的 RTX 5090 记录把显存时钟标为 <b>1750 MHz</b>，规格表标的是每个引脚 <b>28 Gb/s</b> 的有效数据率。用显存数据率和位宽能算带宽，核心的 GHz 则描述运算部分的节奏。<a class="cite" href="https://www.techpowerup.com/gpuz/details/mvuw4">GPU-Z · RTX 5090 时钟记录</a><a class="cite" href="https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/">NVIDIA · 桌面 RTX 5090 规格</a><a class="cite" href="https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf#page=13">NVIDIA · GDDR7 数据率</a>
+<h3 id="rtx5090">Reading the desktop RTX 5090's core and memory clocks</h3>
+<p>The GeForce RTX 5090 spec lists <strong>21,760 CUDA cores and a 2.41 GHz boost clock</strong>. One is a count of parallel processing resources. The other is a clock specification for GPU computation. The chip also has <strong>RT Core</strong> for ray-intersection acceleration and <strong>Tensor Core</strong> for AI operations such as DLSS. Different graphics settings exercise different combinations of these units.</p>
+<div class="spec"><strong>28 Gb/s × 512 bits ÷ 8 = 1,792 GB/s</strong><br>The card has <b>32 GB GDDR7</b>. Each data pin carries an effective 28 Gb/s across a 512-bit bus. Eight bits make a byte, giving a theoretical 1.792 TB/s. Capacity tells you how much fits. Bandwidth tells you how much can move each second. A GPU-Z record for the RTX 5090 reports the memory clock as <b>1750 MHz</b>, while the published effective rate per pin is <b>28 Gb/s</b>. Use the effective data rate and bus width for bandwidth. The core's GHz describes the pace of GPU computation. <a class="cite" href="https://www.techpowerup.com/gpuz/details/mvuw4">GPU-Z · RTX 5090 clock reading</a> <a class="cite" href="https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/">NVIDIA · desktop RTX 5090 specifications</a> <a class="cite" href="https://images.nvidia.com/aem-dam/Solutions/geforce/blackwell/nvidia-rtx-blackwell-gpu-architecture.pdf#page=13">NVIDIA · GDDR7 data rate</a>
 </div>
-<h3 id="api">游戏启动器里的 DX11、DX12 和 Vulkan</h3>
-<p>CPU 上的游戏引擎准备好镜头、模型和纹理后，需要一种约定好的方法告诉显卡「用这些资源画这一批物体」。这套编程接口叫<strong>图形 API</strong>。微软的 <b>DirectX</b> 是一组接口，其中管 3D 绘图的叫 <b>Direct3D</b>。游戏菜单里的 DX11、DX12 通常指 Direct3D 11、12。<b>Vulkan</b> 是 Khronos 制定的跨平台图形与计算 API。显卡驱动负责把相应操作落实到这款 GPU 上。</p>
-<p>DX11 的运行时和驱动会替引擎处理较多资源管理与同步。DX12 和 Vulkan 把更多控制交给引擎，例如提前组织命令、安排 CPU 与 GPU 的等待关系。游戏同时提供几个选项时，选同一存档和画质，各跑两遍。如果有着色器编译，先让它完成，再比较第二遍的帧时间和稳定性。<a class="cite" href="https://learn.microsoft.com/en-us/windows/win32/direct3d12/important-changes-from-directx-11-to-directx-12">微软 · D3D11 到 D3D12</a><a class="cite" href="https://docs.vulkan.org/guide/latest/what_is_vulkan.html">Khronos · Vulkan Guide</a>
+<h3 id="api">DX11, DX12 and Vulkan in a game launcher</h3>
+<p>Once the CPU has prepared the camera, models and textures, the engine needs a standard way to tell the graphics card to draw objects using those resources. The interface is a <strong>graphics API</strong>. Microsoft's <b>DirectX</b> is a family of interfaces. Its 3D graphics API is <b>Direct3D</b>. A DX11 or DX12 option usually means Direct3D 11 or 12. <b>Vulkan</b> is Khronos's cross-platform graphics and compute API. The graphics driver implements the corresponding operations on the GPU.</p>
+<p>The DX11 runtime and driver handle more resource management and synchronization on the engine's behalf. DX12 and Vulkan give the engine more control over command preparation and CPU/GPU dependencies. To compare the options a game offers, run the same save and settings twice per API. Let shader compilation finish first, then compare frame times and stability on the second run. <a class="cite" href="https://learn.microsoft.com/en-us/windows/win32/direct3d12/important-changes-from-directx-11-to-directx-12">Microsoft · moving from D3D11 to D3D12</a> <a class="cite" href="https://docs.vulkan.org/guide/latest/what_is_vulkan.html">Khronos · Vulkan Guide</a>
 </p>
 
 <section class="settings-block" aria-labelledby="graphics-settings">
-<h3 id="graphics-settings">打开游戏的「画面设置」</h3>
-<p>在游戏里找一段有铁丝网、路灯和积水的街道。先站着看，再沿铁丝网横移，最后快速转身。沿着这条街问三个问题。铁丝比一个像素还细，显卡怎样把它画出来？水洼里的光从哪里来？快速转身时，为什么画面会变糊？</p>
-<nav class="topic-links" aria-label="画面设置主题"><a href="#competitive-graphics">职业选手与低画质</a><a href="#resolution">分辨率与抗锯齿</a><a href="#effects">光照、粒子与模糊</a><a href="#dlss">DLSS 与帧生成</a><a href="#other-settings">逐项读画面菜单</a></nav>
-<h4 id="competitive-graphics">为什么不少职业选手觉得低画质的《CS2》更「干净」？</h4>
-<p>你盯着门口等一个角色横移出来时，有价值的是最早露出的轮廓、脚下的影子和移动方向。墙砖反光、装饰火星、镜头光晕也在变化，可能同时吸引注意力。部分选手会减掉这些装饰，并留住能提供信息的角色阴影和边缘。长期用同一种画幅训练，熟悉的轮廓大小和横移速度也是延续设置的理由。职业选手里既有用 4:3 的，也有用原生 16:9 的。<a class="cite" href="https://dignitas.gg/articles/cs2-the-settings-pros-use">Dignitas · 职业选手的画幅、抗锯齿与阴影选择</a>
+<h3 id="graphics-settings">Inside a game's graphics menu</h3>
+<p>Find a street with a wire fence, a lamp and a puddle. Stand still, strafe beside the fence, then turn quickly. How does a wire thinner than one pixel appear? Where does the light reflected in the puddle come from? Why does the street blur when you turn?</p>
+<nav class="topic-links" aria-label="Graphics settings topics"><a href="#competitive-graphics">Pro players and low settings</a> <a href="#resolution">Resolution and anti-aliasing</a> <a href="#effects">Lighting, particles and blur</a> <a href="#dlss">DLSS and frame generation</a> <a href="#other-settings">Reading the settings menu</a></nav>
+<h4 id="competitive-graphics">Why do some pros prefer a cleaner-looking CS2?</h4>
+<p>When you hold a doorway, the first visible shoulder, the shadow at a player's feet and the direction of movement carry information. Reflections on bricks, sparks and lens bloom also move and compete for attention. Some players reduce decoration while keeping silhouettes and informative player shadows. A familiar aspect ratio also preserves the apparent size and strafe speed they practiced with. Professionals use both 4:3 and native 16:9. <a class="cite" href="https://dignitas.gg/articles/cs2-the-settings-pros-use">Dignitas · pro choices for aspect ratio, AA and shadows</a>
 </p>
 <figure class="per-fig">
-<figcaption>固定镜头、画幅和像素数，只改装饰效果</figcaption>
+<figcaption>Same camera, aspect ratio and pixel count. Only the decoration changes.</figcaption>
 <div class="court-pair">
-<figure><img src="assets/graphics/dressed.webp" width="768" height="432" alt="同一训练靶、影子和灰烟，右侧灯有光晕，门前有大量金黄飘尘。">
-<figcaption>装饰较多 · 路灯光晕、门前飘尘</figcaption>
+<figure><img src="assets/graphics/dressed.webp" width="768" height="432" alt="The same target, shadow and gray smoke, with bloom around the right lamp and golden dust floating in the doorway.">
+<figcaption>More decoration · lamp bloom and floating dust</figcaption>
 </figure>
-<figure><img src="assets/graphics/native.webp" width="768" height="432" alt="橙色训练靶站在门口，右侧有一团灰烟，最右侧墙上有窄红旗。">
-<figcaption>装饰较少 · 留意橙色训练靶的肩线</figcaption>
+<figure><img src="assets/graphics/native.webp" width="768" height="432" alt="An orange training target stands in a doorway. Gray smoke is on the right and a narrow red flag hangs at the far right.">
+<figcaption>Less decoration · watch the target's shoulder</figcaption>
 </figure>
 </div>
-<p class="note">两图里的训练靶、投影和右侧灰烟保持相同。这里是自绘教学场景。《CS2》的战术烟雾参与游戏规则，不能指望用低特效把本应遮挡的区域清空。某些地图上的人物动态阴影反而是有用线索。<a class="cite" href="https://www.counter-strike.net/cs2">Valve · CS2 的体积烟雾</a>
+<p class="note">The target, cast shadow and gray smoke are identical. This is an original teaching scene. CS2's tactical smoke participates in the game rules. Low effects do not clear an area it is meant to conceal. Dynamic player shadows can provide useful information on some maps. <a class="cite" href="https://www.counter-strike.net/cs2">Valve · volumetric smoke in CS2</a>
 </p>
 </figure>
 <div class="lab" id="aspect-lab">
 <div class="lab-top">
-<h4>站在同一个门口，换分辨率或换画幅</h4>
+<h4>Same doorway, different resolution or aspect ratio</h4>
 </div>
-<p class="note">以一块 1920 × 1080 的 16:9 屏幕为例。模型固定垂直视野。观察训练靶的宽度，以及最右侧红旗是否还在画面里。</p>
-<div class="controls" role="group" aria-label="切换训练场的分辨率和缩放方式" aria-controls="aspect-output"><button type="button" data-aspect="native" aria-pressed="true">16:9 原生</button><button type="button" data-aspect="low" aria-pressed="false">16:9 降像素</button><button type="button" data-aspect="bars" aria-pressed="false">4:3 黑边</button><button type="button" data-aspect="stretch" aria-pressed="false">4:3 拉伸</button>
+<p class="note">Take a 1920 × 1080, 16:9 display. This model holds vertical field of view constant. Watch the target's width and whether the red flag at the far right stays visible.</p>
+<div class="controls" role="group" aria-label="Change the training scene's resolution and scaling" aria-controls="aspect-output"><button type="button" data-aspect="native" aria-pressed="true">16:9 native</button><button type="button" data-aspect="low" aria-pressed="false">16:9 fewer pixels</button><button type="button" data-aspect="bars" aria-pressed="false">4:3 black bars</button><button type="button" data-aspect="stretch" aria-pressed="false">4:3 stretched</button>
 </div>
 <div id="aspect-output" aria-live="polite" aria-atomic="true">
 <figure class="aspect-case" data-aspect-view="native">
-<h5>1920 × 1080 · 16:9</h5><img src="assets/graphics/native.webp" width="768" height="432" alt="橙色训练靶站在门口，右侧有一团灰烟，最右侧墙上有窄红旗。">
-<figcaption>保持原生画幅。右边的红旗和左边的蓝牌都在，训练靶按原比例显示。</figcaption>
+<h5>1920 × 1080 · 16:9</h5><img src="assets/graphics/native.webp" width="768" height="432" alt="An orange training target stands in a doorway. Gray smoke is on the right and a narrow red flag hangs at the far right.">
+<figcaption>Native aspect ratio. The red flag on the right and blue sign on the left are both visible. The target keeps its proportions.</figcaption>
 </figure>
 <figure class="aspect-case" data-aspect-view="low">
-<h5>1280 × 720 → 1920 × 1080 · 16:9</h5><img src="assets/graphics/low.webp" width="768" height="432" alt="橙色训练靶站在门口，右侧有一团灰烟，最右侧墙上有窄红旗。画幅相同，源像素数减少。">
-<figcaption>同样视野与人物宽度，初始像素只有原生的 44.4%。放大到屏幕时，远处肩线和线缆的细节变少。网页缩图会减弱清晰度的差异。</figcaption>
+<h5>1280 × 720 → 1920 × 1080 · 16:9</h5><img src="assets/graphics/low.webp" width="768" height="432" alt="The same target, smoke and red flag with the same aspect ratio, rendered from fewer source pixels.">
+<figcaption>The view and character width stay the same, but there are only 44.4% as many source pixels. Upscaling loses detail in the distant shoulder and wires. Small web previews can make the difference less obvious.</figcaption>
 </figure>
 <figure class="aspect-case" data-aspect-view="bars">
-<h5>1280 × 960 → 1440 × 1080 · 4:3 黑边</h5><img src="assets/graphics/bars.webp" width="768" height="432" alt="左右黑边夹着较窄的街景，中间靶子按原比例。">
-<figcaption>等比放大到满高，两边各留 240 像素黑边。中间人物形状如常，但右边的红旗和左边蓝牌已经超出视野。</figcaption>
+<h5>1280 × 960 → 1440 × 1080 · 4:3 black bars</h5><img src="assets/graphics/bars.webp" width="768" height="432" alt="Black bars flank a narrower street view. The target in the center keeps its proportions.">
+<figcaption>Scaling uniformly to full height leaves a 240-pixel bar on each side. The character keeps its shape, but the red flag and blue sign fall outside the view.</figcaption>
 </figure>
 <figure class="aspect-case" data-aspect-view="stretch">
-<h5>1280 × 960 → 1920 × 1080 · 4:3 拉伸</h5><img src="assets/graphics/stretch.webp" width="768" height="432" alt="没有黑边，训练靶和街道都被横向拉宽，原来两侧的标志仍不在画面里。">
-<figcaption>同一个 4:3 取景横向铺满屏幕。相对黑边模式，人物和周围物体宽了约 33.3%，高度相同。红旗依然在视野外。</figcaption>
+<h5>1280 × 960 → 1920 × 1080 · 4:3 stretched</h5><img src="assets/graphics/stretch.webp" width="768" height="432" alt="No bars. The target and street are stretched horizontally. The signs lost at the edges remain outside the view.">
+<figcaption>The same 4:3 view fills the screen. The character and objects appear about 33.3% wider than with black bars, at the same height. The red flag stays outside the frame.</figcaption>
 </figure>
 </div>
 </div>
-<p><strong>降分辨率</strong>主要减少每帧要着色的像素。1920 × 1080 约 207 万像素，1280 × 720 约 92 万。在 GPU 原本画不及的场景，这可能缩短同一帧的渲染时间，也给团战留下余量。若限制来自 CPU 的游戏主线程，继续降像素可能几乎不涨帧，远处轮廓却先糊了。<strong>4:3 拉伸</strong>则把整张较窄的图横向放大，包括角色、背景和横向移动的屏幕距离。以这里模拟的《CS2》取景为例，在游戏灵敏度、原始输入和水平转角系数相同的条件下，鼠标移动同样距离，角色仍转过同样角度。屏幕上横移的像素距离变大，服务器判定和角色速度照旧。这种取景会裁去两侧，其他游戏的视野适配方式要看引擎。<a class="cite" href="https://prosettings.net/blog/cs2-resolutions/">ProSettings · 同场景的黑边、拉伸与视野对照</a><a class="cite" href="https://www.nvidia.com/en-us/geforce/guides/system-latency-optimization-guide/">NVIDIA · GPU 负载与系统延迟</a>
+<p><strong>Lower resolution</strong> primarily reduces pixels shaded per frame. 1920 × 1080 is about 2.07 million pixels and 1280 × 720 about 0.92 million. If the GPU struggles, fewer pixels can cut render time and leave room for a fight. A CPU-limited main thread may gain almost no FPS while distant silhouettes get softer. <strong>4:3 stretched</strong> stretches the narrower view horizontally, including characters, scenery and on-screen travel. In this CS2-style example, identical raw input, sensitivity and yaw scale still turn the player through the same angle for the same mouse movement. Horizontal travel spans more screen pixels. Server hit detection and player speed stay the same. This view crops the sides. Other engines may handle field of view differently. <a class="cite" href="https://prosettings.net/blog/cs2-resolutions/">ProSettings · black bars, stretch and field of view</a> <a class="cite" href="https://www.nvidia.com/en-us/geforce/guides/system-latency-optimization-guide/">NVIDIA · GPU load and system latency</a>
 </p>
-<p>还有一种「干净」来自<strong>运动中的稳定性</strong>。在 240 Hz 屏幕上，每次刷新相隔约 4.17 ms。如果装饰特效让几个重场景频繁超出这个时间，横移的轮廓会显得一顿一顿。反过来，把抗锯齿也全部关掉，细栏杆和台阶边缘可能持续闪烁，更容易抢注意力。比较两套设置时，固定同一段回放，先看角色是否好认，再看最忙的几秒帧时间。</p>
-<h4 id="resolution">一块 1440p 屏幕，可以先用 1080p 绘图</h4>
-<p><strong>输出分辨率</strong>是游戏送给屏幕的像素网格，<strong>内部渲染分辨率</strong>是引擎先画 3D 场景所用的网格。假设一块原生 2560 × 1440 的显示器按原生分辨率输出，渲染比例设为 75%，宽和高分别乘 0.75，内部就是 1920 × 1080。随后游戏把画面放大或重建到 1440p，菜单文字通常仍按输出分辨率绘制。</p>
+<p>Another part of a clean image is <strong>stability in motion</strong>. A 240 Hz display refreshes about every 4.17 ms. When effects repeatedly push busy scenes over that time, a strafing outline can judder. Turning off all AA can also make thin rails and stair edges shimmer and distract. Compare the same replay, first checking how easily you see the character, then the frame times in the busiest seconds.</p>
+<h4 id="resolution">A 1440p monitor can display a scene rendered at 1080p</h4>
+<p><strong>Output resolution</strong> is the pixel grid sent to the display. <strong>Internal render resolution</strong> is the grid on which the engine first draws its 3D scene. On a 2560 × 1440 display with native output and a 75% scale, multiply each dimension by 0.75 to get 1920 × 1080. The game then upscales or reconstructs the image to 1440p. Menu text usually renders at output resolution.</p>
 <div class="lab" id="sampling-lab">
 <div class="lab-top">
-<h4>放大铁丝网，看一根细线怎样落在像素上</h4>
+<h4>Magnify a wire fence to see how a thin line lands on pixels</h4>
 </div>
-<p class="note">两幅图使用完全相同的几何和视角。<span class="when-interactive">切换渲染比例，观察斜线在哪些地方断开。</span>示意图特意用了很小的网格，让每个像素都看得见。</p>
-<div class="controls" role="group" aria-label="选择内部渲染比例" aria-controls="sample-output"><button type="button" data-scale="100" aria-pressed="false">100%</button><button type="button" data-scale="75" aria-pressed="true">75%</button><button type="button" data-scale="50" aria-pressed="false">50%</button>
+<p class="note">Both images use identical geometry and viewpoint. <span class="when-interactive">Change the render scale and look for breaks in the diagonal wire.</span> The grid is intentionally small enough to show individual pixels.</p>
+<div class="controls" role="group" aria-label="Select internal render scale" aria-controls="sample-output"><button type="button" data-scale="100" aria-pressed="false">100%</button><button type="button" data-scale="75" aria-pressed="true">75%</button><button type="button" data-scale="50" aria-pressed="false">50%</button>
 </div>
 <div id="sample-output">
 <div class="edge-pair" data-scale-view="100" hidden>
-<figure><img src="assets/graphics/sampling-100-1.png" width="96" height="48" alt="铁丝网的斜边放大后呈台阶状，细线出现断口。">
-<figcaption>每像素取 1 个样本</figcaption>
+<figure><img src="assets/graphics/sampling-100-1.png" width="96" height="48" alt="A magnified fence has stair-stepped diagonals and gaps in fine wires.">
+<figcaption>1 sample per pixel</figcaption>
 </figure>
-<figure><img src="assets/graphics/sampling-100-16.png" width="96" height="48" alt="同一段铁丝网放大后有过渡色，细线更连续。">
-<figcaption>每像素取 16 个样本平均</figcaption>
+<figure><img src="assets/graphics/sampling-100-16.png" width="96" height="48" alt="The same magnified fence has intermediate shades and more continuous wires.">
+<figcaption>Average of 16 samples per pixel</figcaption>
 </figure>
 </div>
 <div class="edge-pair" data-scale-view="75">
-<figure><img src="assets/graphics/sampling-75-1.png" width="96" height="48" alt="铁丝网的斜边放大后呈台阶状，细线出现断口。">
-<figcaption>每像素取 1 个样本</figcaption>
+<figure><img src="assets/graphics/sampling-75-1.png" width="96" height="48" alt="A magnified fence has stair-stepped diagonals and gaps in fine wires.">
+<figcaption>1 sample per pixel</figcaption>
 </figure>
-<figure><img src="assets/graphics/sampling-75-16.png" width="96" height="48" alt="同一段铁丝网放大后有过渡色，细线更连续。">
-<figcaption>每像素取 16 个样本平均</figcaption>
+<figure><img src="assets/graphics/sampling-75-16.png" width="96" height="48" alt="The same magnified fence has intermediate shades and more continuous wires.">
+<figcaption>Average of 16 samples per pixel</figcaption>
 </figure>
 </div>
 <div class="edge-pair" data-scale-view="50" hidden>
-<figure><img src="assets/graphics/sampling-50-1.png" width="96" height="48" alt="铁丝网的斜边放大后呈台阶状，细线出现断口。">
-<figcaption>每像素取 1 个样本</figcaption>
+<figure><img src="assets/graphics/sampling-50-1.png" width="96" height="48" alt="A magnified fence has stair-stepped diagonals and gaps in fine wires.">
+<figcaption>1 sample per pixel</figcaption>
 </figure>
-<figure><img src="assets/graphics/sampling-50-16.png" width="96" height="48" alt="同一段铁丝网放大后有过渡色，细线更连续。">
-<figcaption>每像素取 16 个样本平均</figcaption>
+<figure><img src="assets/graphics/sampling-50-16.png" width="96" height="48" alt="The same magnified fence has intermediate shades and more continuous wires.">
+<figcaption>Average of 16 samples per pixel</figcaption>
 </figure>
 </div>
-<p class="result" aria-live="polite">75% · 内部 1920 × 1080 · 原生像素数的 56.25%</p>
+<p class="result" aria-live="polite">75% · internal 1920 × 1080 · 56.25% of native pixels</p>
 </div>
-<p class="note">左图按像素中心决定是否画出铁丝，右图取 4 × 4 个子样本平均，让只覆盖一部分像素的细线留下过渡色。这组图示范空间采样原理。像素数减少到一半左右时，CPU、几何和其他固定工作仍占时间，实际帧率要在游戏里测。</p>
+<p class="note">The left image tests the center of each pixel. The right averages 4 × 4 subsamples, letting a partly covered pixel keep an intermediate shade. This illustrates spatial sampling. Even when pixel count roughly halves, CPU work, geometry and other fixed costs remain. Measure the actual frame rate in game.</p>
 </div>
-<p><strong>动态分辨率</strong>让引擎围绕目标帧时间调整内部比例。空旷巷子里可以画得细一些，团战变重时则可能短暂降低清晰度。如果怀疑画面忽清忽糊来自这个设置，可以固定渲染比例，重走同一路段作对照。<a class="cite" href="https://dev.epicgames.com/documentation/en-us/unreal-engine/dynamic-resolution-in-unreal-engine">Epic · 动态分辨率</a>
+<p><strong>Dynamic resolution</strong> adjusts internal scale around a target frame time. A quiet alley may render in greater detail, while a fight briefly looks softer. To test this, fix the render scale and repeat the same route. <a class="cite" href="https://dev.epicgames.com/documentation/en-us/unreal-engine/dynamic-resolution-in-unreal-engine">Epic · dynamic resolution</a>
 </p>
-<h4 id="antialiasing">抗锯齿怎样对付静止的台阶和移动的闪烁？</h4>
-<p>铁丝比一个像素还细时，镜头只挪一点，某个像素就可能从「没采到」跳到「采到了」。静止时看见阶梯，移动时看见亮边跳动或植被闪烁。游戏菜单里的 <strong>AA（抗锯齿）</strong> 有几种不同做法。<a class="cite" href="https://dev.epicgames.com/documentation/en-us/unreal-engine/anti-aliasing-and-upscaling-in-unreal-engine">Epic · 抗锯齿与采样</a>
+<h4 id="antialiasing">How does AA tackle jagged edges and shimmer?</h4>
+<p>When a wire is thinner than a pixel, a tiny camera movement can switch a pixel from missing it to sampling it. At rest you see stair steps. In motion, bright edges jump or vegetation shimmers. <strong>Anti-aliasing (AA)</strong> can address this in several ways. <a class="cite" href="https://dev.epicgames.com/documentation/en-us/unreal-engine/anti-aliasing-and-upscaling-in-unreal-engine">Epic · anti-aliasing and sampling</a>
 </p>
 <div class="table-wrap">
 <table>
 <thead>
-<tr><th scope="col">选项</th><th scope="col">它用到哪些信息</th><th scope="col">在画面里找什么</th>
+<tr><th scope="col">Option</th><th scope="col">Information it uses</th><th scope="col">What to look for</th>
 </tr>
 </thead>
 <tbody>
-<tr><th scope="row">FXAA / SMAA</th><td>从当前画面的明暗边缘或边缘形状估算过渡，开销通常较低。</td><td>看栏杆轮廓。FXAA 有时也会柔化细纹理，横移时仍可能闪。</td>
+<tr><th scope="row">FXAA / SMAA</th><td>Estimate a transition from luminance edges or edge shapes in the current image, usually at low cost.</td><td>Look at railings. FXAA can also soften fine textures and may leave shimmer when strafing.</td>
 </tr>
-<tr><th scope="row">SSAA／超采样</th><td>先在更密的网格上把场景着色，再把多个样本合成一个输出像素。若宽、高都取两倍，初始像素数就是四倍。</td><td>几何边缘和高频纹理都有机会受益。但着色与带宽成本也显著增加。上方铁丝网实验展示了合并子样本的思路。</td>
+<tr><th scope="row">SSAA / supersampling</th><td>Shade the scene on a denser grid and combine samples into an output pixel. Doubling width and height starts with four times as many pixels.</td><td>Both geometric edges and high-frequency textures can benefit, with considerable shading and bandwidth costs. The fence demonstrates combining subsamples.</td>
 </tr>
-<tr><th scope="row">MSAA</th><td>在每像素多个位置测试三角形的覆盖情况，倍数更高会增加存储和处理开销。</td><td>几何斜边变平滑。树叶贴图中的透明轮廓或闪烁高光还取决于引擎的其他处理。</td>
+<tr><th scope="row">MSAA</th><td>Test triangle coverage at multiple positions per pixel. Higher sample counts increase storage and processing.</td><td>Diagonal geometry becomes smoother. Transparent leaf outlines and sparkling highlights depend on additional engine handling.</td>
 </tr>
-<tr><th scope="row">TAA</th><td>结合轻微偏移的历帧样本，用运动信息把历史画面对齐到当前帧。</td><td>横移时细铁丝通常更稳。看刚移开的物体边缘，历史数据匹配失准时可能留下拖影。</td>
+<tr><th scope="row">TAA</th><td>Combine jittered samples across frames, using motion information to align history with the current frame.</td><td>Fine wire is usually steadier during a strafe. Look behind a newly moved object for ghosting if the history was matched incorrectly.</td>
 </tr>
 </tbody>
 </table>
 </div>
-<h4 id="effects">同一个小场景，分别改光照、粒子和运动</h4>
-<p>先盯住橙色球接地的一圈，再看地板的倒影，最后看球的轮廓。下面的对照用同一相机和几何体离线绘制，每一对只改变所标出的效果。</p>
+<h4 id="effects">One scene with changes to light, particles and motion</h4>
+<p>Look where the orange ball meets the floor, then at its reflection and finally its outline. Each pair was rendered offline from the same camera and geometry, changing only the labeled effect.</p>
 <div class="lab effect-lab" id="effect-lab">
-<div class="controls" role="group" aria-label="选择画面对照" aria-controls="effect-output"><button type="button" data-effect="ao" aria-pressed="true">环境光遮蔽</button><button type="button" data-effect="reflect" aria-pressed="false">光追反射</button><button type="button" data-effect="particle" aria-pressed="false">粒子数量</button><button type="button" data-effect="blur" aria-pressed="false">动态模糊</button>
+<div class="controls" role="group" aria-label="Select a visual comparison" aria-controls="effect-output"><button type="button" data-effect="ao" aria-pressed="true">Ambient occlusion</button><button type="button" data-effect="reflect" aria-pressed="false">Ray-traced reflection</button><button type="button" data-effect="particle" aria-pressed="false">Particle count</button><button type="button" data-effect="blur" aria-pressed="false">Motion blur</button>
 </div>
 <div id="effect-output">
 <div class="effect-case" data-effect-view="ao">
-<h5>环境光遮蔽</h5>
+<h5>Ambient occlusion</h5>
 <div class="effect-pair">
-<figure><img width="512" height="256" src="assets/graphics/base.jpg" alt="环境光遮蔽示意，只有直接光的投影。画面包括橙色球、蓝色箱子、绿色立柱和灰色地板。">
-<figcaption>只有直接光的投影</figcaption>
+<figure><img width="512" height="256" src="assets/graphics/base.jpg" alt="AO comparison with only direct-light shadows. An orange ball, blue box and green post stand on a gray floor.">
+<figcaption>Direct-light shadows only</figcaption>
 </figure>
-<figure><img width="512" height="256" src="assets/graphics/ao.jpg" alt="环境光遮蔽示意，加入环境光遮蔽。画面包括橙色球、蓝色箱子、绿色立柱和灰色地板。">
-<figcaption>加入环境光遮蔽</figcaption>
+<figure><img width="512" height="256" src="assets/graphics/ao.jpg" alt="AO comparison with ambient occlusion added around the orange ball, blue box and green post on a gray floor.">
+<figcaption>Ambient occlusion added</figcaption>
 </figure>
 </div>
-<p class="note">盯住球底和蓝色方块底部的接缝。两图都有向一侧延伸的投影，打开 AO 后，近邻几何会进一步压暗接触处。</p>
+<p class="note">Inspect the seams under the ball and box. Both images have cast shadows extending to one side. AO further darkens contacts where nearby geometry blocks light.</p>
 </div>
 <div class="effect-case" data-effect-view="reflect">
-<h5>光追反射</h5>
+<h5>Ray-traced reflection</h5>
 <div class="effect-pair">
-<figure><img width="512" height="256" src="assets/graphics/base.jpg" alt="光追反射示意，漫反射地面。画面包括橙色球、蓝色箱子、绿色立柱和灰色地板。">
-<figcaption>漫反射地面</figcaption>
+<figure><img width="512" height="256" src="assets/graphics/base.jpg" alt="Reflection comparison with a diffuse floor under the orange ball, blue box and green post.">
+<figcaption>Diffuse floor</figcaption>
 </figure>
-<figure><img width="512" height="256" src="assets/graphics/reflect.jpg" alt="光追反射示意，增加一次反射光线求交。画面包括橙色球、蓝色箱子、绿色立柱和灰色地板。">
-<figcaption>增加一次反射光线求交</figcaption>
+<figure><img width="512" height="256" src="assets/graphics/reflect.jpg" alt="Reflection comparison with one reflected-ray intersection added beneath the orange ball, blue box and green post.">
+<figcaption>One reflected-ray intersection</figcaption>
 </figure>
 </div>
-<p class="note">看橙色球前方的地板。右图里的橙色轮廓来自反射光线击中球面，两图的相机和物体位置相同。</p>
+<p class="note">Watch the floor in front of the ball. The orange shape on the right appears where reflected rays hit the sphere. The camera and objects stay in place.</p>
 </div>
 <div class="effect-case" data-effect-view="particle">
-<h5>粒子数量</h5>
+<h5>Particle count</h5>
 <div class="effect-pair">
-<figure><img width="512" height="256" src="assets/graphics/sparse.jpg" alt="粒子数量示意，16 个烟尘与火星粒子。画面包括橙色球、蓝色箱子、绿色立柱和灰色地板。">
-<figcaption>16 个烟尘与火星粒子</figcaption>
+<figure><img width="512" height="256" src="assets/graphics/sparse.jpg" alt="An orange ball, blue box and green post on a gray floor with 16 smoke and spark particles.">
+<figcaption>16 smoke and spark particles</figcaption>
 </figure>
-<figure><img width="512" height="256" src="assets/graphics/dense.jpg" alt="粒子数量示意，155 个烟尘与火星粒子。画面包括橙色球、蓝色箱子、绿色立柱和灰色地板。">
-<figcaption>155 个烟尘与火星粒子</figcaption>
+<figure><img width="512" height="256" src="assets/graphics/dense.jpg" alt="The same objects on a gray floor with 155 smoke and spark particles.">
+<figcaption>155 smoke and spark particles</figcaption>
 </figure>
 </div>
-<p class="note">看蓝色方块前面烟尘的浓淡和亮点的数量。右图沿用左图的发射位置和随机种子，增加粒子数量。</p>
+<p class="note">Compare the smoke density and bright specks in front of the blue box. Both use the same emitter location and random seed, with more particles on the right.</p>
 </div>
 <div class="effect-case" data-effect-view="blur">
-<h5>动态模糊</h5>
+<h5>Motion blur</h5>
 <div class="effect-pair">
-<figure><img width="512" height="256" src="assets/graphics/base.jpg" alt="动态模糊示意，快门瞬间的球。画面包括橙色球、蓝色箱子、绿色立柱和灰色地板。">
-<figcaption>快门瞬间的球</figcaption>
+<figure><img width="512" height="256" src="assets/graphics/base.jpg" alt="Motion-blur comparison with a ball frozen at an instant, beside a blue box and green post on a gray floor.">
+<figcaption>Ball at one instant</figcaption>
 </figure>
-<figure><img width="512" height="256" src="assets/graphics/blur.jpg" alt="动态模糊示意，一段曝光内移动的球。画面包括橙色球、蓝色箱子、绿色立柱和灰色地板。">
-<figcaption>一段曝光内移动的球</figcaption>
+<figure><img width="512" height="256" src="assets/graphics/blur.jpg" alt="Motion-blur comparison with the ball moving during an exposure. The box, post and floor are stationary.">
+<figcaption>Ball moving during exposure</figcaption>
 </figure>
 </div>
-<p class="note">盯住橙色球的边缘，再看蓝色箱子的轮廓。右图对曝光期间的 13 个时刻取平均，静止箱子仍保持清晰。</p>
+<p class="note">Inspect the ball's edge, then the box. The right image averages 13 instants during the exposure. The stationary box stays sharp.</p>
 </div>
 </div>
 </div>
-<p><strong>阴影与环境光遮蔽（AO）。</strong> 路灯被箱子挡住，就会在特定方向投下一片影子。再把视角放到箱底或墙角。从那里向外看，许多方向都被邻近物体遮住，收到的环境光比较少。AO 用这种局部变暗给物体增加接地感。<b>SSAO</b> 利用当前屏幕里的深度等信息近似估算，成本较低，屏幕之外的几何可能无法参与。<a class="cite" href="https://dev.epicgames.com/documentation/en-us/unreal-engine/post-process-effects-in-unreal-engine">Epic · 环境光遮蔽与后期效果</a>
+<p><strong>Shadows and ambient occlusion (AO).</strong> A crate blocking a street lamp casts a shadow in a particular direction. From the base of the crate or a wall corner, nearby objects block light from many directions. AO approximates that local darkening and helps objects look grounded. <b>SSAO</b> uses screen-space information such as depth to estimate occlusion at relatively low cost. Geometry outside the screen may be missing. <a class="cite" href="https://dev.epicgames.com/documentation/en-us/unreal-engine/post-process-effects-in-unreal-engine">Epic · ambient occlusion and post-processing</a>
 </p>
-<p><strong>反射、光线追踪与路径追踪。</strong> 雨后看水洼，<b>SSR（屏幕空间反射）</b>从当前屏幕已有的信息找倒影，转动镜头时，画面边缘的招牌可能突然从水里消失。<b>光线追踪（RT）</b>能沿反射方向在场景几何里查找击中了什么，因而可以反射屏幕外的物体。游戏可分别给反射、阴影或间接光使用光追。<b>路径追踪</b>进一步采样光线的多次反弹，例如红墙把旁边的白墙染红。采更多路径、增加反弹和去除采样噪点都会影响帧时间，实际成本还取决于实现。<a class="cite" href="https://dev.epicgames.com/documentation/unreal-engine/reflections-environment-in-unreal-engine">Epic · 屏幕空间反射</a><a class="cite" href="https://dev.epicgames.com/documentation/en-us/unreal-engine/hardware-ray-tracing-in-unreal-engine">Epic · 硬件光追</a>
+<p><strong>Reflections, ray tracing and path tracing.</strong> Look into a puddle after rain. <b>Screen-space reflections (SSR)</b> use information already visible on screen, so a reflected sign can disappear as the camera turns and the sign leaves the frame. <b>Ray tracing (RT)</b> can follow a reflection ray through scene geometry and find off-screen objects. Games may use RT separately for reflections, shadows or indirect lighting. <b>Path tracing</b> samples paths with multiple light bounces, such as a red wall tinting a white wall beside it. Path count, bounces and noise removal all affect frame time, with costs varying by implementation. <a class="cite" href="https://dev.epicgames.com/documentation/unreal-engine/reflections-environment-in-unreal-engine">Epic · screen-space reflections</a> <a class="cite" href="https://dev.epicgames.com/documentation/en-us/unreal-engine/hardware-ray-tracing-in-unreal-engine">Epic · hardware ray tracing</a>
 </p>
-<p><strong>粒子效果。</strong> 火星、烟尘和魔法特效经常由大量小粒子组成。引擎要更新位置、大小和寿命，具体模拟可在 CPU 或 GPU 上运行。近处一大团半透明烟尤其费，因为同一个屏幕像素可能叠着许多层，每一层都要计算并混合。平时顺畅、团战才慢时，可以只降「特效」或「粒子」，在同一个爆炸特效下复测。<a class="cite" href="https://dev.epicgames.com/documentation/en-us/unreal-engine/measuring-performance-in-niagara">Epic · 粒子与透明层重复绘制</a>
+<p><strong>Particle effects.</strong> Sparks, dust and spell effects often consist of many small particles. The engine updates their positions, sizes and lifetimes on the CPU or GPU. A cloud of translucent smoke near the camera can be expensive because many layers cover a single pixel and each must be shaded and blended. If a game slows only during fights, lower just effects or particles and replay the same explosion. <a class="cite" href="https://dev.epicgames.com/documentation/en-us/unreal-engine/measuring-performance-in-niagara">Epic · particles and translucent overdraw</a>
 </p>
-<p><strong>动态模糊（Motion Blur）。</strong> 引擎模拟一次曝光期间的运动，把一段轨迹画进当前帧。镜头模糊会让快速转身时的街景变糊，物体模糊则可以只让飞过的球拖出一段轨迹。如果想在甩视角时看清路牌，先关闭镜头动态模糊再试。仍黏在物体后面的残影，可以接着检查 TAA 或超分辨率的历史重建。<a class="cite" href="https://dev.epicgames.com/documentation/en-us/unreal-engine/post-process-effects-in-unreal-engine">Epic · 运动模糊</a>
+<p><strong>Motion blur.</strong> The engine simulates movement over an exposure, putting a stretch of motion into one frame. Camera blur can smear the entire street during a quick turn. Object blur can streak only a flying ball. To read a sign while flicking the camera, try disabling camera motion blur first. Trails that remain behind objects may come from temporal AA or upscaling history. <a class="cite" href="https://dev.epicgames.com/documentation/en-us/unreal-engine/post-process-effects-in-unreal-engine">Epic · motion blur</a>
 </p>
-<h4 id="dlss">DLSS 菜单里的四个开关，各自在做什么？</h4>
-<p>在支持相应功能的游戏里，桌面 RTX 5090 可以参与下面几种工作。看设置时先读全名，尤其留意「超分辨率」和「帧生成」这两行。<a class="cite" href="https://www.nvidia.com/en-us/geforce/technologies/dlss/">NVIDIA · DLSS 功能说明</a>
+<h4 id="dlss">What do the four DLSS options do?</h4>
+<p>In games that implement them, a desktop RTX 5090 can use the features below. Read the full menu labels, especially Super Resolution and Frame Generation. <a class="cite" href="https://www.nvidia.com/en-us/geforce/technologies/dlss/">NVIDIA · DLSS features</a>
 </p>
 <div class="table-wrap">
 <table>
 <thead>
-<tr><th scope="col">菜单名称</th><th scope="col">它改变的那一步</th>
+<tr><th scope="col">Menu name</th><th scope="col">What it changes</th>
 </tr>
 </thead>
 <tbody>
-<tr><th scope="row">超分辨率 SR</th><td>先用较低内部分辨率渲染，再结合当前图像、历史帧和运动信息重建到输出尺寸。同样的 4K 输出下，「质量」档通常比「性能」档保留更多原始样本。看远处电线和奔跑角色的发梢，静止和运动都试一次。</td>
+<tr><th scope="row">Super Resolution (SR)</th><td>Render at a lower internal resolution, then combine current color, history and motion information to reconstruct output resolution. At the same 4K output, Quality usually retains more source samples than Performance. Inspect distant power lines and a runner's hair both standing still and moving.</td>
 </tr>
-<tr><th scope="row">DLAA</th><td>以原生渲染分辨率使用同类重建技术做抗锯齿。适合在基础帧率足够时比较细节稳定性。</td>
+<tr><th scope="row">DLAA</th><td>Use related reconstruction at native render resolution for anti-aliasing. Compare detail stability when the base frame rate is already high enough.</td>
 </tr>
-<tr><th scope="row">帧生成 FG / 多帧生成 MFG</th><td>在引擎渲染的帧之间生成一张或多张显示画面。显示帧率可能明显提高，每张生成帧都不会因此多执行一次游戏逻辑。输入采样、逻辑更新和基础渲染可以按不同节奏运行。竞技游戏可分别记录基础 FPS、开启后的显示 FPS 和输入手感。</td>
+<tr><th scope="row">Frame Generation (FG) / Multi Frame Generation (MFG)</th><td>Generate one or more display images between engine-rendered frames. Displayed FPS can rise considerably. A generated image entails no additional game-logic update. Input sampling, simulation and base rendering can each have their own cadence. For competitive play, record base FPS, displayed FPS and input response separately.</td>
 </tr>
-<tr><th scope="row">光线重建 RR</th><td>在支持的光追效果里，利用模型从稀疏、有噪声的采样重建光照细节，替代部分传统降噪处理。适合观察反射里移动的细节。</td>
+<tr><th scope="row">Ray Reconstruction (RR)</th><td>For supported RT effects, a model reconstructs lighting detail from sparse, noisy samples, replacing parts of conventional denoising. Watch moving details in reflections.</td>
 </tr>
 </tbody>
 </table>
 </div>
-<div class="frame-chain" role="group" aria-label="帧生成概念图"><span>引擎渲染 A</span><i aria-hidden="true">→</i><span class="made">生成的中间帧</span><i aria-hidden="true">→</i><span>引擎渲染 B</span>
+<div class="frame-chain" role="group" aria-label="Frame generation concept"><span>Engine frame A</span><i aria-hidden="true">→</i><span class="made">Generated intermediate</span><i aria-hidden="true">→</i><span>Engine frame B</span>
 </div>
-<p>开启帧生成前先关掉它看一次基础帧率。真正等 GPU 绘图时，超分辨率可能缩短一帧本身的耗时。若基础帧率已被 CPU 限制，帧生成仍可能让移动看起来更顺，而一次按键得到逻辑响应的节奏依然受 CPU 影响。<a class="jump" href="#frame-counts">用 60、120、240 区分三种读数</a><a class="jump" href="#reflex">结合 Reflex 看输入到屏幕的延迟</a>
+<p>Check base FPS with frame generation off first. When the GPU is the bottleneck, Super Resolution may shorten the time to render a base frame. When the CPU limits base FPS, frame generation may still smooth visible motion while the CPU influences how quickly game logic responds to input. <a class="jump" href="#frame-counts">Distinguish three rates using 60, 120 and 240</a> <a class="jump" href="#reflex">Follow input-to-screen latency with Reflex</a>
 </p>
-<h5 id="temporal-picture">还是门口这个人，抗锯齿、超分辨率和帧生成分别补什么？</h5>
+<h5 id="temporal-picture">At the doorway, what do AA, upscaling and frame generation each fill in?</h5>
 <figure class="per-fig">
-<figcaption>横移的训练靶从箱后露出，时间从左到右</figcaption>
+<figcaption>A strafing target emerges from behind a crate. Time runs from left to right.</figcaption>
 <div class="render-sequence">
-<figure><img src="assets/graphics/motion-a.webp" width="300" height="205" alt="靶子一部分被箱子遮住">
-<figcaption>0 ms · 引擎帧 A</figcaption>
+<figure><img src="assets/graphics/motion-a.webp" width="300" height="205" alt="Part of the target is behind the crate.">
+<figcaption>0 ms · engine frame A</figcaption>
 </figure>
-<figure><img src="assets/graphics/motion-mid.webp" width="300" height="205" alt="靶子在两帧间的中间位置">
-<figcaption>8.33 ms · 生成帧示意</figcaption>
+<figure><img src="assets/graphics/motion-mid.webp" width="300" height="205" alt="The target is halfway between the two positions.">
+<figcaption>8.33 ms · illustrative generated frame</figcaption>
 </figure>
-<figure><img src="assets/graphics/motion-b.webp" width="300" height="205" alt="靶子已横移，露出更多背景">
-<figcaption>16.67 ms · 引擎帧 B</figcaption>
+<figure><img src="assets/graphics/motion-b.webp" width="300" height="205" alt="The target has moved sideways, exposing more background.">
+<figcaption>16.67 ms · engine frame B</figcaption>
 </figure>
 </div>
-<p class="note">假设引擎每 16.67 ms 交一帧，显示器能接收 120 Hz。中间的姿势用绘图示意 2× 帧生成想得到的效果。这些是讲原理的参考图，未运行 DLSS 模型。</p>
+<p class="note">Assume the engine delivers a frame every 16.67 ms and the display accepts 120 Hz. The intermediate pose illustrates the aim of 2× frame generation. These reference pictures were drawn for the example without running a DLSS model.</p>
 </figure>
-<p><strong>抗锯齿</strong>关心 A 这一刻肩线的台阶，以及移到 B 时边缘会不会跳。TAA 用运动向量将上一帧肩膀的位置对回本帧，积累不同采样点。刚从箱后露出的那块背景没有可靠历史，如果历史数据权重太高，箱沿就可能留下残影。单帧的 FXAA 没有这份时间历史，代价较小，也较难处理连续闪烁。<a class="cite" href="https://dev.epicgames.com/documentation/en-us/unreal-engine/temporal-super-resolution-in-unreal-engine">Epic · 历史重投影与新露出区域</a>
+<p><strong>Anti-aliasing</strong> addresses stair steps on the shoulder in A and edge shimmer as it moves toward B. TAA reprojects the previous shoulder position using motion vectors and accumulates different sample positions. Newly exposed background behind the crate has no reliable history. Giving old data too much weight can leave a ghost near the crate. Single-frame FXAA costs less but has less information to address persistent shimmer. <a class="cite" href="https://dev.epicgames.com/documentation/en-us/unreal-engine/temporal-super-resolution-in-unreal-engine">Epic · reprojection and newly exposed areas</a>
 </p>
-<p><strong>DLSS 超分辨率（SR）</strong>仍为引擎交出的 A、B 各重建一张成品。以输出 3840 × 2160 为例，如果某档位从 2560 × 1440 开始，一帧初始像素约为原生的 44.4%。若从 1920 × 1080 开始，就是 25%。模型利用当前颜色、运动向量、深度与历史信息，尽量找回肩线和远处电线。档位名称、输入尺寸和动态比例由具体游戏决定。锐化可以加重边缘对比，丢掉的远处细节仍可能认不出来。<a class="cite" href="https://raw.githubusercontent.com/NVIDIA/DLSS/main/doc/DLSS_Programming_Guide_Release.pdf">NVIDIA · DLSS SR 的输入与渲染尺寸</a>
+<p><strong>DLSS Super Resolution (SR)</strong> reconstructs one finished image for each engine frame, A and B. For 3840 × 2160 output, a 2560 × 1440 input starts with about 44.4% of native pixels, and 1920 × 1080 starts with 25%. The model uses current color, motion vectors, depth and history to recover the shoulder and distant wires. Actual preset names, dimensions and dynamic scaling vary by game. Sharpening can increase edge contrast even when lost distant detail remains illegible. <a class="cite" href="https://raw.githubusercontent.com/NVIDIA/DLSS/main/doc/DLSS_Programming_Guide_Release.pdf">NVIDIA · DLSS SR inputs and render dimensions</a>
 </p>
-<p><strong>帧生成</strong>在 A、B 对应的显示时刻之间补画面。若基础渲染能维持 60 FPS，示意中的 2× 可以让屏幕每秒显示约 120 张图。中间那张没有触发一次新的游戏逻辑更新。移得很快的靶子、新露出的背景、半透明效果和独立绘制的 HUD 都是值得检视的地方。开启后的开销也可能改变基础帧率，所以要分别记录真实渲染 FPS、显示 FPS 和输入延迟。<a class="cite" href="https://raw.githubusercontent.com/NVIDIA-RTX/Streamline/main/docs/ProgrammingGuideDLSS_G.md">NVIDIA · 帧生成及 HUD 输入</a>
+<p><strong>Frame generation</strong> adds display images between the presentation times of A and B. At a sustained 60 rendered FPS, this 2× example could show about 120 images a second. The intermediate image adds no simulation update. Inspect fast targets, newly exposed backgrounds, transparency and separately drawn HUD elements. Generation overhead can change base FPS, so record rendered FPS, displayed FPS and input latency separately. <a class="cite" href="https://raw.githubusercontent.com/NVIDIA-RTX/Streamline/main/docs/ProgrammingGuideDLSS_G.md">NVIDIA · frame generation and HUD inputs</a>
 </p>
-<p>游戏菜单里还可能有 <b>TSR、FSR 或 XeSS</b>。例如 Epic TSR、AMD FSR 2、Intel XeSS-SR 都利用时间信息做重建。老游戏里的 FSR 1 用当前帧做空间放大，运动中的表现会不同。读全名和版本，就能分辨是在比较同一帧的重建，还是打开了另一项帧生成。<a class="cite" href="https://gpuopen.com/manuals/fidelityfx_sdk/techniques/super-resolution-spatial/">AMD · FSR 1</a><a class="cite" href="https://gpuopen.com/fidelityfx-superresolution-2/">AMD · FSR 2</a><a class="cite" href="https://cdrdv2-public.intel.com/774340/intel-xe-super-sampling-xess-api-developer-guide-v1.1.pdf#page=3">Intel · XeSS-SR</a>
+<p>Other menus may offer <b>TSR, FSR or XeSS</b>. Epic TSR, AMD FSR 2 and Intel XeSS-SR use temporal information for reconstruction. Older FSR 1 uses spatial upscaling on the current frame and behaves differently in motion. Read the full feature name and version to identify reconstruction or a separate frame-generation option. <a class="cite" href="https://gpuopen.com/manuals/fidelityfx_sdk/techniques/super-resolution-spatial/">AMD · FSR 1</a> <a class="cite" href="https://gpuopen.com/fidelityfx-superresolution-2/">AMD · FSR 2</a> <a class="cite" href="https://cdrdv2-public.intel.com/774340/intel-xe-super-sampling-xess-api-developer-guide-v1.1.pdf#page=3">Intel · XeSS-SR</a>
 </p>
-<h4 id="other-settings">面对一页「高／中／低」，分别去哪里看差别？</h4>
-<h5 id="texture-menu">贴图分辨率、纹理过滤和模型细节</h5>
-<p>先让角色贴近一面砖墙，再沿墙向远处看。<strong>纹理质量</strong>决定游戏愿意加载多细的颜色、法线等贴图。一张同格式的 4096 × 4096 贴图，最精细那层的像素是 2048 × 2048 的四倍。引擎通常还保存一系列缩小的版本（<b>mipmap</b>），并随距离、显存预算按需调入。贴脸看砖缝最容易分辨纹理档位。转身后墙面先糊、过一会儿才变清，则可能是高精度贴图尚在传入。桌面 RTX 5090 有 32 GB 显存，实际是否吃紧要看游戏资源预算和帧时间。<a class="cite" href="https://dev.epicgames.com/documentation/en-us/unreal-engine/texture-streaming-overview-for-unreal-engine">Epic · 纹理流送与 mip 层级</a>
+<h4 id="other-settings">Where should you look when comparing High, Medium and Low?</h4>
+<h5 id="texture-menu">Texture resolution, filtering and model detail</h5>
+<p>Walk up to a brick wall, then look down its length. <strong>Texture quality</strong> sets the detail of color, normal and other maps the game loads. In the same format, the top level of a 4096 × 4096 texture has four times the pixels of a 2048 × 2048 texture. Engines usually keep progressively smaller versions (<b>mipmap</b>) and stream them according to distance and VRAM budget. Compare mortar lines up close. A wall that starts blurry after a turn and sharpens later may still be streaming its high-detail texture. The desktop 5090 has 32 GB of VRAM. Check the game's budget and frame times for actual pressure. <a class="cite" href="https://dev.epicgames.com/documentation/en-us/unreal-engine/texture-streaming-overview-for-unreal-engine">Epic · texture streaming and mip levels</a>
 </p>
-<p><strong>过滤</strong>决定怎样从已有的纹理取样。双线性过滤混合一层里的相邻纹素，三线性还会在相邻 mip 层之间过渡。斜看公路时，一个屏幕像素投回纹理上会盖住细长的一片。<strong>各向异性过滤（AF，常见 2×～16×）</strong>沿不同方向取合适的样本，使远处车道线和铺砖更清楚，代价是额外采样或带宽。<strong>模型细节／LOD</strong>改的是几何复杂度。绕着一扇圆拱门走近，圆弧从多边形切换得多晚，能帮你把模型轮廓问题和贴图发糊区分开。<a class="cite" href="https://learn.microsoft.com/en-us/windows/win32/direct3d9/anisotropic-texture-filtering">微软 · 各向异性过滤</a>
+<p><strong>Filtering</strong> determines how existing textures are sampled. Bilinear filtering blends nearby texels within one level. Trilinear filtering also blends adjacent mip levels. Looking along a road, one screen pixel projects onto a long, narrow area of texture. <strong>Anisotropic filtering (AF, commonly 2× to 16×)</strong> takes samples appropriate to that footprint, improving distant lane markings and paving at a cost in sampling or bandwidth. <strong>Model detail / LOD</strong> changes geometry complexity. Approach a round arch and watch when a polygonal outline becomes smoother. This distinguishes geometry changes from blurry textures. <a class="cite" href="https://learn.microsoft.com/en-us/windows/win32/direct3d9/anisotropic-texture-filtering">Microsoft · anisotropic filtering</a>
 </p>
-<h5 id="light-menu">阴影、环境光遮蔽、全局光照和反射</h5>
+<h5 id="light-menu">Shadows, ambient occlusion, global illumination and reflections</h5>
 <div class="table-wrap">
 <table>
 <thead>
-<tr><th scope="col">菜单名称</th><th scope="col">停在灯下怎样认</th><th scope="col">主要代价和取舍</th>
+<tr><th scope="col">Menu name</th><th scope="col">What to look for under a light</th><th scope="col">Main cost and trade-off</th>
 </tr>
 </thead>
 <tbody>
-<tr><th scope="row">阴影质量／距离</th><td>先看人物投在地上的方向性影子，再看远处的栏杆。阴影贴图分辨率低会出现台阶。覆盖距离和级联划分会影响远处阴影何时切换或消失。</td><td>更多光源、投影物体或更大的阴影图会增加几何绘制、GPU 耗时与存储。竞技场景中，人物动态阴影可能比装饰物的精细阴影更值得保留。</td>
+<tr><th scope="row">Shadow quality / distance</th><td>Watch the directional shadow from a character's feet, then the railing farther away. Low shadow-map resolution can produce stair steps. Coverage and cascade boundaries affect when distant shadows switch or disappear.</td><td>More lights, casters or larger shadow maps add geometry work, GPU time and storage. Dynamic player shadows can carry more competitive information than fine shadows on decoration.</td>
 </tr>
-<tr><th scope="row">AO／环境光遮蔽</th><td>看箱底、墙角和两件物品挨在一起的接缝。SSAO、GTAO 等屏幕空间方法根据附近像素的深度等信息估计遮挡。半径太大时，物体边缘可能多出暗晕。</td><td>增加屏幕空间采样。更高精度、更大采样范围或改用光线求交，耗时会变化。AO 提供局部明暗线索。</td>
+<tr><th scope="row">AO / ambient occlusion</th><td>Inspect crate bottoms, corners and seams. Screen-space methods such as SSAO and GTAO estimate nearby occlusion using depth and other information. A large radius may create dark halos.</td><td>More screen-space samples cost time. Precision, sampling radius or ray intersections change the expense. AO supplies local shading cues.</td>
 </tr>
-<tr><th scope="row">GI／全局光照</th><td>开门让阳光打到红墙，旁边白墙也被暖色照亮，属于光的间接反弹。静态烘焙能预先算一部分。动态 GI 试图跟随移动的光源和物体更新。</td><td>实时更新照明、追踪和去噪主要花 GPU 时间。更高档位常改变更新距离、频率或样本数。</td>
+<tr><th scope="row">GI / global illumination</th><td>Open a door and let sunlight hit a red wall. Warm light on the adjacent white wall comes from indirect bounce. Static baking can precompute some of this. Dynamic GI attempts to update as lights and objects move.</td><td>Real-time lighting updates, tracing and denoising primarily use GPU time. Higher settings often change update distance, frequency or sample count.</td>
 </tr>
-<tr><th scope="row">反射／光追／路径追踪</th><td>转到映在水里的招牌刚好离开屏幕的位置。SSR 可能失去它，反射探针能提供预先记录的近似，RT 可在场景几何中找屏外物体。路径追踪把多个方向和反弹放进统一的光路采样。</td><td>RTX 5090 的 RT Core 可加速几何求交，后续表面着色、去噪仍要时间。分辨率、反射的表面有多粗糙、每像素射线数与反弹次数都会改变成本。</td>
+<tr><th scope="row">Reflections / RT / path tracing</th><td>Turn until a reflected sign just leaves the screen. SSR may lose it, reflection probes offer a stored approximation, and RT can find off-screen geometry. Path tracing includes multiple directions and bounces in the sampled light paths.</td><td>The RTX 5090's RT Cores accelerate geometry intersections. Surface shading and denoising still take time. Resolution, surface roughness, rays per pixel and bounce count all affect cost.</td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>同一个「光线追踪」预设可能只打开反射，也可能连阴影、间接光都切换。RR（光线重建）改善稀疏光追采样的重建环节，具体能否开启由游戏实现决定。比较时把反射、阴影和 GI 分开看。<a class="cite" href="https://dev.epicgames.com/documentation/en-us/unreal-engine/hardware-ray-tracing-in-unreal-engine">Epic · 光追照明与反射</a><a class="cite" href="https://dev.epicgames.com/documentation/en-us/unreal-engine/scalability-reference-for-unreal-engine">Epic · 阴影、视距与画质分级</a>
+<p>One RT preset may change only reflections, another also shadows and indirect illumination. Ray Reconstruction can improve reconstruction from sparse RT samples where a game implements it. Examine reflections, shadows and GI separately. <a class="cite" href="https://dev.epicgames.com/documentation/en-us/unreal-engine/hardware-ray-tracing-in-unreal-engine">Epic · ray-traced lighting and reflections</a> <a class="cite" href="https://dev.epicgames.com/documentation/en-us/unreal-engine/scalability-reference-for-unreal-engine">Epic · shadows, view distance and scalability</a>
 </p>
-<h5 id="visibility-menu">视距、人群、植被、粒子与体积雾</h5>
-<p><b>视距／植被密度／人群密度</b>决定引擎多远才不再绘制一个物体、用哪个模型，或场景里摆多少实例。看远处树木的轮廓、靠近时突然冒出的草。对象更多可能让 CPU 多作可见性判断、准备绘制，也会让 GPU 处理更多几何。带 AI 的人群还可能增加模拟工作。调低装饰性视距能减少杂乱，具体游戏会自行限制哪些对局信息可以改变。<a class="cite" href="https://dev.epicgames.com/documentation/en-us/unreal-engine/scalability-reference-for-unreal-engine">Epic · 视距、植被和实例数量</a>
+<h5 id="visibility-menu">View distance, crowds, vegetation, particles and fog</h5>
+<p><b>View distance / foliage density / crowd density</b> control when an object stops being drawn, which model appears and how many instances populate the scene. Watch distant tree outlines and grass popping in. More objects can add CPU work for visibility and draw preparation, GPU geometry work and simulation for AI-driven crowds. Shortening decorative draw distance can reduce clutter. Each game sets limits on which competitive information can change. <a class="cite" href="https://dev.epicgames.com/documentation/en-us/unreal-engine/scalability-reference-for-unreal-engine">Epic · view distance, foliage and instances</a>
 </p>
-<p><b>粒子质量</b>管火星和烟尘的数量、寿命、碰撞等。相同数量的粒子，远处只盖几个像素的火星往往比贴脸、彼此重叠的大团半透明烟便宜。后者让同一像素被反复着色和混合，叫 <b>overdraw</b>。<b>体积雾／体积光</b>还要估计光在一片三维介质中的散射。观察路灯照进雾里的光柱，调整雾的采样精度时看条带、噪点和运动后的拖尾。效果密集时通常更考验 GPU，粒子模拟也可能占 CPU。<a class="cite" href="https://dev.epicgames.com/documentation/en-us/unreal-engine/volumetric-fog-in-unreal-engine">Epic · 体积雾的光照与成本</a>
+<p><b>Particle quality</b> controls counts, lifetimes and collisions for sparks and smoke. At equal counts, tiny distant sparks can cost less than large translucent layers near the camera. Shading and blending the same pixel repeatedly is called <b>overdraw</b>. <b>Volumetric fog and lighting</b> estimate how light scatters through a 3D medium. Inspect a street lamp's shaft of light for banding, noise or trails when changing fog sampling. Dense effects usually stress the GPU, and particle simulation can also use CPU time. <a class="cite" href="https://dev.epicgames.com/documentation/en-us/unreal-engine/volumetric-fog-in-unreal-engine">Epic · volumetric fog lighting and cost</a>
 </p>
-<h5 id="camera-menu">为什么画面都叫「糊」，却要找不同的开关？</h5>
+<h5 id="camera-menu">Several effects look blurry. Which control produced what you see?</h5>
 <div class="table-wrap">
 <table>
 <thead>
-<tr><th scope="col">观察动作</th><th scope="col">优先辨认的效果</th>
+<tr><th scope="col">What you observe</th><th scope="col">Effect to check first</th>
 </tr>
 </thead>
 <tbody>
-<tr><th scope="row">镜头不动，只有远墙糊</th><td>对焦在近处角色时，<b>景深（DOF）</b>可主动模糊远景。若墙上的字迟几秒自己变清，再看纹理流送。若连远近轮廓都软，检查内部渲染比例或重建档位。</td>
+<tr><th scope="row">Camera still, distant wall soft</th><td>When the camera focuses on a nearby character, <b>depth of field (DOF)</b> can deliberately blur the background. If wall lettering sharpens on its own after a few seconds, check streaming. If near and far outlines are both soft, check internal scale or reconstruction mode.</td>
 </tr>
-<tr><th scope="row">快速转身，整幅街景拉长</th><td><b>镜头动态模糊</b>把运动轨迹画进一帧。截一张运动中的图就能看见。只有运动物体拖出轨迹时，可能是按物体计算的模糊。若截图轮廓清楚而眼睛追着看仍模糊，还要看显示器的发光保持时间。</td>
+<tr><th scope="row">The street smears during quick turns</th><td><b>Camera motion blur</b> draws a trajectory into one frame. A screenshot taken in motion can show it. Trails only on moving objects may be per-object blur. If the screenshot is sharp but tracking with your eyes looks blurred, consider display persistence.</td>
 </tr>
-<tr><th scope="row">路灯亮处泛光、边角有彩边</th><td><b>Bloom</b>扩散高亮部分，<b>色差</b>让颜色通道在边缘错位，<b>胶片颗粒</b>增加细噪点。<b>锐化</b>提高局部边缘对比，过强会产生亮边。选择这些效果会直接改变可读性，帧率变化有时很小。</td>
+<tr><th scope="row">Bright lamps glow or edges show colored fringes</th><td><b>Bloom</b> spreads highlights. <b>Chromatic aberration</b> offsets color channels near edges. <b>Film grain</b> adds fine noise. <b>Sharpening</b> boosts local edge contrast and can create bright halos if overdone. These settings can affect readability even when frame rate barely changes.</td>
 </tr>
-<tr><th scope="row">暗部看不清或灯牌白成一片</th><td>游戏亮度／伽马影响中间调，HDR 的纸白和峰值校准会影响界面亮度和高光细节。先确定游戏、系统、显示器是否处于同一 HDR 输出模式。调亮不可能补回场景里原本被墙遮住的物体。</td>
+<tr><th scope="row">Shadows are hard to see or signs turn solid white</th><td>Brightness and gamma affect midtones. HDR paper white and peak calibration affect UI brightness and highlight detail. Check that the game, OS and monitor agree on HDR mode. Raising brightness cannot reveal something physically occluded by a wall.</td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>显示帧如何送到屏幕，还受<strong>垂直同步、VRR、限帧</strong>影响。它们处理呈现时机，适合在固定画面内容后再比较。用同一段回放分两遍看。第一遍关帧生成、固定内部分辨率，记录帧时间和集中特效时的慢帧。第二遍按同样路线观察轮廓闪烁、反射边缘和输入手感，这样能知道少用的毫秒换走了什么。<a class="cite" href="https://dev.epicgames.com/documentation/en-us/unreal-engine/post-process-effects-in-unreal-engine">Epic · 景深、色差、辉光和胶片效果</a><a class="jump" href="#vrr">看 VRR 的显示时间线</a><a class="jump" href="#screen-motion">看屏幕追视模糊</a>
+<p>When frames reach the display also depends on <strong>V-Sync, VRR and frame caps</strong>. Compare timing after fixing scene content. On a first replay, disable frame generation and fix render resolution to record frame times and slow frames during heavy effects. On the second, inspect shimmer, reflection edges and input response along the same route. You can then relate milliseconds saved to details lost. <a class="cite" href="https://dev.epicgames.com/documentation/en-us/unreal-engine/post-process-effects-in-unreal-engine">Epic · depth of field, chromatic aberration, bloom and film effects</a> <a class="jump" href="#vrr">See the VRR timeline</a> <a class="jump" href="#screen-motion">See display persistence blur</a>
 </p>
 </section>
 </section>

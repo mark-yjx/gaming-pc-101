@@ -1,42 +1,42 @@
-<section class="chapter" id="latency" data-nav="帧时间与输入延迟" aria-labelledby="latency-title">
+<section class="chapter" id="latency" data-nav="Frame time and input latency" aria-labelledby="latency-title">
 <header class="chap-head"><span class="chapno" aria-hidden="true">@@NUMBER@@</span>
-<h2 class="title" id="latency-title">从移动鼠标，到视角转动</h2>
+<h2 class="title" id="latency-title">From moving the mouse to turning the camera</h2>
 </header>
-<p class="lead">把鼠标往右一甩，从手开始动到屏幕里的视角开始右转，这整段就是你手上感觉到的延迟。里面有鼠标采样、游戏读输入、CPU 更新、等待 GPU、绘图、显示器扫描和像素响应。帧率计数器只讲了故事的一部分。</p>
-<h3 id="frame-counts">60 帧、120 帧、240 Hz，怎样同时成立？</h3>
+<p class="lead">Flick the mouse right. The interval from the hand starting to move to the camera turning on screen is the latency you feel. Along the way come mouse sampling, game input, CPU updates, GPU queueing, rendering, scanout and pixel response. An FPS counter measures only one aspect.</p>
+<h3 id="frame-counts">How can 60 FPS, 120 FPS and 240 Hz all be true?</h3>
 <figure class="count-model">
-  <figcaption>假设一秒内均匀出帧，每两张引擎帧之间补一张，面板固定 240 Hz。</figcaption>
+  <figcaption>Assume evenly spaced output, one generated image between consecutive engine frames and a panel fixed at 240 Hz.</figcaption>
   <ol class="rate-cards">
-    <li><strong>60 <small>引擎帧/秒</small></strong><span>游戏交出 60 张基础画面。引擎产生相邻两张的间隔约 16.67 ms。</span></li>
-    <li><strong>约 120 <small>张不同画面/秒</small></strong><span>加入中间画面后，每约 8.33 ms 可看到一张不同的图。生成帧沿用已有输入与运动信息。</span></li>
-    <li><strong>240 <small>次刷新/秒</small></strong><span>屏幕每约 4.17 ms 扫描一次。在这个理想例子里，一张画面会扫两次。</span></li>
+    <li><strong>60 <small>engine frames/s</small></strong><span>The engine supplies 60 base frames. Adjacent engine frames are about 16.67 ms apart.</span></li>
+    <li><strong>About 120 <small>distinct images/s</small></strong><span>With intermediate images, a different picture can appear about every 8.33 ms. Generated frames use existing input and motion information.</span></li>
+    <li><strong>240 <small>refreshes/s</small></strong><span>The screen scans about every 4.17 ms. In this ideal example each picture is scanned twice.</span></li>
   </ol>
-  <p class="note">测什么决定了读到什么。例如 PresentMon 的 Presented FPS 统计应用调用 Present 的速率，Displayed FPS 统计可测得的画面变化，Frame Type 可区分应用帧和插值帧。游戏自己的计数器可能选不同的点。点鼠标到屏幕发光的耗时，要沿完整输入链另测。<a class="cite" href="https://raw.githubusercontent.com/GameTechDev/PresentMon/d6dd0710d7fa1217c0105f71d5d93e5334d62a20/README-CaptureApplication.md">PresentMon · 帧与延迟指标的定义</a></p>
+  <p class="note">Where you count determines what you measure. In PresentMon, Presented FPS counts application Present calls, Displayed FPS counts measurable display changes, and Frame Type can distinguish application and interpolated frames. In-game counters may measure other stages. Click-to-photon time requires following the entire input chain. <a class="cite" href="https://raw.githubusercontent.com/GameTechDev/PresentMon/d6dd0710d7fa1217c0105f71d5d93e5334d62a20/README-CaptureApplication.md">PresentMon · frame and latency metric definitions</a></p>
 </figure>
-<h3>平均都有 60 FPS，为什么一条更卡？</h3>
-<p><strong>FPS</strong> 是在选定位置每秒数到多少帧。下面固定在引擎提交帧的位置，<strong>帧时间</strong>就是连续两次提交相隔多久。稳定 60 FPS 时，每帧间隔约 <b>1000 ÷ 60 = 16.7 ms</b>，144 FPS 时约 <b>6.94 ms</b>。平均值相同，间隔的分布仍然可能差得很远。</p>
+<h3>Why can two 60 FPS runs feel different?</h3>
+<p><strong>FPS</strong> counts frames per second at a chosen point. At the engine submission point, <strong>frame time</strong> is the interval between consecutive submissions. A steady 60 FPS gives about <b>1000 ÷ 60 = 16.7 ms</b> between frames, and 144 FPS about <b>6.94 ms</b>. Equal averages can hide very different distributions.</p>
 <figure class="timing">
-  <figcaption>同样 200 毫秒，同样 12 帧</figcaption>
-  <div class="row"><span>均匀出帧</span>
+  <figcaption>Same 200 ms, same 12 frames</figcaption>
+  <div class="row"><span>Even pacing</span>
 <div class="strip" aria-hidden="true"><i style="flex:1 1 0%"></i><i style="flex:1 1 0%"></i><i style="flex:1 1 0%"></i><i style="flex:1 1 0%"></i><i style="flex:1 1 0%"></i><i style="flex:1 1 0%"></i><i style="flex:1 1 0%"></i><i style="flex:1 1 0%"></i><i style="flex:1 1 0%"></i><i style="flex:1 1 0%"></i><i style="flex:1 1 0%"></i><i style="flex:1 1 0%"></i>
 </div>
 </div>
-  <div class="row"><span>中间停顿</span>
+  <div class="row"><span>One long stall</span>
 <div class="strip" aria-hidden="true"><i style="flex:12 1 0%"></i><i style="flex:12 1 0%"></i><i style="flex:12 1 0%"></i><i style="flex:12 1 0%"></i><i style="flex:12 1 0%"></i><i class="long" style="flex:68 1 0%"></i><i style="flex:12 1 0%"></i><i style="flex:12 1 0%"></i><i style="flex:12 1 0%"></i><i style="flex:12 1 0%"></i><i style="flex:12 1 0%"></i><i style="flex:12 1 0%"></i>
 </div>
 </div>
   <div class="range" aria-hidden="true"><span>0 ms</span><span>200 ms</span>
 </div>
-  <p class="note">每一格的宽度代表一帧的等待时间。上排每帧约 16.7 ms，下排有 11 帧各 12 ms，却有一帧等了 68 ms。两排都平均 60 FPS，画面中最容易看见的是下排那一次停顿。</p>
+  <p class="note">Each block's width represents one frame interval. The top row is about 16.7 ms per frame. The bottom has eleven 12 ms frames and one 68 ms wait. Both average 60 FPS, but the long pause in the second is easy to see.</p>
 </figure>
-<p>评测里的 <strong>1% low</strong> 用最慢一小部分帧来描述低帧表现，具体算法因工具而异。两次测量用同一款工具，配合帧时间曲线看尖峰，才知道改善的是平常的速度，还是那几次特别长的等待。</p>
-<p><strong>刷新率 Hz</strong> 指屏幕每秒更新的次数。买了 144 Hz 显示器，Windows 也要在 <span class="path">设置 → 系统 → 显示 → 高级显示</span> 为目标屏幕选中对应刷新率。垂直同步（V-Sync）会协调画面的提交与屏幕刷新以避免撕裂，有时会增加等待。支持可变刷新率（VRR）的屏幕可以在支持范围内跟随帧到达的节奏。<a class="jump" href="#vrr">对照固定刷新和 VRR 的时间线</a><a class="cite" href="https://support.microsoft.com/zh-cn/windows/hardware/display-graphics/change-the-refresh-rate-on-your-monitor-in-windows">微软 · 查看与更改刷新率</a>
+<p>A review's <strong>1% low</strong> describes performance using a slow subset of frames. Algorithms differ between tools. Compare runs with the same tool and inspect frame-time spikes to tell faster everyday frames from fewer exceptional waits.</p>
+<p><strong>Refresh rate in Hz</strong> counts display updates per second. For a 144 Hz monitor, open <span class="path">Settings → System → Display → Advanced display</span> and select the corresponding refresh rate for that screen. V-Sync coordinates presentation and refresh to prevent tearing and may add a wait. A VRR screen can follow frame arrival within its supported range. <a class="jump" href="#vrr">Compare fixed-refresh and VRR timelines</a> <a class="cite" href="https://support.microsoft.com/en-us/windows/hardware/display-graphics/change-the-refresh-rate-on-your-monitor-in-windows">Microsoft · view and change refresh rate</a>
 </p>
-<h3 id="reflex">NVIDIA Reflex 减少的是哪段延迟？</h3>
-<p>假设 GPU 正忙着画前面的帧，CPU 已经把后面两帧也准备好、放进<strong>渲染队列</strong>。你此刻甩鼠标，前面已经排好的画面里用的还是旧输入。以每帧约 10 ms 举例，光排两帧就可能多等约 20 ms，即使帧率计数看起来很漂亮。</p>
-<div class="frame-chain" role="group" aria-label="从输入到画面呈现的顺序"><span>鼠标上报</span><i aria-hidden="true">→</i><span>CPU 采样、模拟</span><i aria-hidden="true">→</i><span class="made">排队等待 GPU</span><i aria-hidden="true">→</i><span>GPU 绘图</span><i aria-hidden="true">→</i><span>屏幕显示</span>
+<h3 id="reflex">Which part of latency does NVIDIA Reflex reduce?</h3>
+<p>Suppose the GPU is busy rendering earlier frames and the CPU has prepared two more in the <strong>render queue</strong>. Flick now and those previously queued frames still reflect older input. At roughly 10 ms per frame, two frames in line can add about 20 ms even with an attractive FPS reading.</p>
+<div class="frame-chain" role="group" aria-label="Stages from input to presentation"><span>Mouse report</span><i aria-hidden="true">→</i><span>CPU samples and simulates</span><i aria-hidden="true">→</i><span class="made">Wait for GPU</span><i aria-hidden="true">→</i><span>GPU renders</span><i aria-hidden="true">→</i><span>Display shows frame</span>
 </div>
-<p>支持 <strong>NVIDIA Reflex 低延迟模式</strong>的游戏会协调引擎和驱动，让 CPU 尽量在 GPU 即将需要工作时才采样输入、准备并提交下一帧。GPU 繁忙时，这样能缩短队列，让你看到更新的输入结果。在支持的 GeForce 设备上可比较游戏内「关闭」和「开启」。若有「开启 + Boost」，它还会尝试在适用场景维持较高 GPU 时钟，代价可能是更高功耗。<a class="cite" href="https://www.nvidia.com/en-us/geforce/news/reflex-low-latency-platform/">NVIDIA · Reflex 的队列与 Boost</a>
+<p>Games supporting <strong>NVIDIA Reflex Low Latency</strong> coordinate engine and driver so the CPU samples input, prepares work and submits closer to when the GPU needs the next frame. With a busy GPU this can shorten the queue and present fresher input. Compare Off and On in a supported GeForce game. On + Boost can also maintain higher GPU clocks in applicable scenarios, potentially drawing more power. <a class="cite" href="https://www.nvidia.com/en-us/geforce/news/reflex-low-latency-platform/">NVIDIA · Reflex queueing and Boost</a>
 </p>
-<p>看到游戏报告「渲染延迟」时，先看说明里的计时起点和终点，它通常只覆盖提交、排队和 GPU 绘图中的一段。「点击到像素」还包含鼠标和显示器。在线对局还多了一趟网络往返。<a class="jump" href="#packet-clock">跟着一次移动等服务器确认</a></p>
+<p>When a game reports render latency, check its start and end timestamps. The metric usually covers some portion of submission, queueing and GPU rendering. Click-to-photon also includes mouse and display. An online action confirmed by a server additionally involves network travel. <a class="jump" href="#packet-clock">Follow a movement until server confirmation</a></p>
 </section>

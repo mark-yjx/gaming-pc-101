@@ -1,147 +1,147 @@
-<section class="chapter" id="journey" data-nav="一帧的来路" aria-labelledby="journey-title" tabindex="-1">
+<section class="chapter" id="journey" data-nav="From disk to frame" aria-labelledby="journey-title" tabindex="-1">
 <header class="chap-head"><span class="chapno" aria-hidden="true">@@NUMBER@@</span>
-<h2 class="title" id="journey-title">从双击游戏，到看见第一帧</h2>
+<h2 class="title" id="journey-title">From double-click to the first frame</h2>
 </header>
-<p class="lead">游戏装好、还没打开时，城门的声音、盔甲的纹理和角色的动作已经存在硬盘上。你点「继续游戏」，电脑先取出当前场景要用的那部分。远处那座城，可以等走近了再读。</p>
-<ol class="flow" aria-label="从加载游戏到呈现画面的四个环节">
-  <li><b>硬盘读资料</b><span>地图、模型等按需装入内存。</span>
+<p class="lead">Before you even launch the game, the creak of the city gate, the texture on a suit of armor and the character animations already live on disk. Click Continue and the game loads the pieces it needs for this scene. The next town can wait until you get closer.</p>
+<ol class="flow" aria-label="Four stages from loading a game to displaying a frame">
+  <li><b>Storage reads files</b><span>Maps and models load into RAM on demand.</span>
 </li>
-  <li><b>CPU 算变化</b><span>中央处理器读入按键，更新世界。</span>
+  <li><b>CPU updates the world</b><span>The central processing unit reads input and applies the game rules.</span>
 </li>
-  <li><b>GPU 画一帧</b><span>图形处理器取用显存，算出像素。</span>
+  <li><b>GPU draws a frame</b><span>The graphics processor uses video memory to calculate pixel values.</span>
 </li>
-  <li><b>屏幕刷新</b><span>把准备好的图像显示出来。</span>
+  <li><b>Display refreshes</b><span>The screen shows the finished image.</span>
 </li>
 </ol>
-<p>比如你按空格跳上木箱。键盘把输入送进电脑，游戏按规则算出角色的新位置，显卡再把这个位置上的角色画出来。地图载入后，电脑会一遍遍重复更新和绘制。<strong>一帧</strong>就是这段连续动作中的一张画面。假设关闭帧生成，引擎每秒画好 60 张，就是 60 FPS（帧/秒），相邻两帧平均相隔约 16.7 毫秒（ms）。实际运行时，CPU 可以准备下一帧，GPU 同时画上一帧，硬盘也能在后台继续读。</p>
-<nav class="first-read" aria-label="第一次读的路线">
-  <p><strong>第一次读，可以顺着一次游戏操作走。</strong></p>
+<p>Press Space to jump onto a crate. The keyboard reports your input, the game calculates a new position, and the GPU draws your character there. Once the map loads, simulation and rendering repeat. <strong>A frame</strong> is one picture in that sequence. With frame generation off, 60 frames per second (FPS) means about 16.7 milliseconds (ms) per frame on average. The CPU can prepare the next frame while the GPU draws the previous one and storage reads more assets in the background.</p>
+<nav class="first-read" aria-label="A first read">
+  <p><strong>On your first visit, try following one play session.</strong></p>
   <ol>
-    <li><a href="#capacity-lab">打开游戏</a><span>看装在硬盘上的 90 GB 游戏，运行时有多少进了内存。</span></li>
-    <li><a href="#x3d">走到街角</a><span>看两颗八核处理器怎样把同一帧交给显卡。</span></li>
-    <li><a href="#latency">甩动鼠标</a><span>跟着一次输入走到屏幕，再看服务器什么时候知道。</span></li>
+    <li><a href="#capacity-lab">Launch the game</a><span>See how much of a 90 GB install actually enters RAM.</span></li>
+    <li><a href="#x3d">Round a corner</a><span>Watch two eight-core CPUs prepare the same scene for the GPU.</span></li>
+    <li><a href="#latency">Flick the mouse</a><span>Follow an input to your screen, then find out when the server hears about it.</span></li>
   </ol>
 </nav>
-<h3 id="von-neumann">冯·诺依曼架构，先看「程序也存在内存里」</h3>
-<p>游戏文件里既有<strong>指令</strong>（要做什么），也有<strong>数据</strong>（拿什么来做）。冯·诺依曼架构的存储程序思想，是把指令和数据放在可寻址的主存里。CPU 的<strong>控制器</strong>按程序计数器指向的位置取指、译码，指挥<strong>运算器</strong>和寄存器完成工作，随后继续或跳到另一条指令。加上存储器、输入和输出设备，这五部分就能描述一台正在运行程序的机器。<a class="cite" href="https://library.si.edu/digital-library/book/firstdraftofrepo00vonn">史密森学会馆藏 · 冯·诺依曼的 EDVAC 报告</a>
+<h3 id="von-neumann">The von Neumann model stores the program in memory</h3>
+<p>A game contains both <strong>instructions</strong> (what to do) and <strong>data</strong> (what to operate on). In the von Neumann stored-program model, instructions and data occupy addressable main memory. The CPU's <strong>control unit</strong> fetches and decodes the instruction at the address in the program counter. It directs the <strong>arithmetic and logic unit</strong> and registers to carry out the work, then proceeds to the next instruction or follows a branch. Add memory, input and output to those two units and you have the five parts of the classic model. <a class="cite" href="https://library.si.edu/digital-library/book/firstdraftofrepo00vonn">Smithsonian · von Neumann's EDVAC report</a>
 </p>
 <div class="lab vn-lab" id="vn-lab">
 <div class="lab-top">
-<h4>按下空格，把角色高度从 12 更新到 16</h4>
+<h4>Press Space to raise the character from 12 to 16</h4>
 </div>
 <div class="vn-map">
-<div class="vn-unit" data-unit="memory"><b>程序看到的内存</b><span>指令 · 读取、相加、写回</span><span>数据 · 当前高度 <span data-field="height">12</span>、位移 4</span>
+<div class="vn-unit" data-unit="memory"><b>Memory as the program sees it</b><span>Instructions · load, add, store</span><span>Data · current height <span data-field="height">12</span>, displacement 4</span>
 </div><span class="vn-link" aria-hidden="true">⇄</span>
-<div class="vn-unit" data-unit="cpu"><b>中央处理器 CPU</b><span>控制器 · 取指、译码、发出控制信号</span><span>运算器与寄存器 · 暂存并计算 12 + 4</span>
+<div class="vn-unit" data-unit="cpu"><b>Central processing unit</b><span>Control unit · fetch, decode, issue control signals</span><span>ALU and registers · hold and add 12 + 4</span>
 </div>
 </div>
-<div class="frame-chain"><span>输入 · 键盘空格</span><i aria-hidden="true">→</i><span>游戏更新高度</span><i aria-hidden="true">→</i><span>输出 · 显卡画到屏幕</span>
+<div class="frame-chain"><span>Input · space bar</span><i aria-hidden="true">→</i><span>Game updates height</span><i aria-hidden="true">→</i><span>Output · GPU draws it on screen</span>
 </div>
-<div class="controls" role="group" aria-label="查看指令执行步骤" aria-controls="vn-result"><button type="button" data-vn="fetch" aria-pressed="true">取指</button><button type="button" data-vn="load" aria-pressed="false">读数</button><button type="button" data-vn="add" aria-pressed="false">相加</button><button type="button" data-vn="write" aria-pressed="false">写回</button>
+<div class="controls" role="group" aria-label="Step through the operation" aria-controls="vn-result"><button type="button" data-vn="fetch" aria-pressed="true">Fetch</button><button type="button" data-vn="load" aria-pressed="false">Load</button><button type="button" data-vn="add" aria-pressed="false">Add</button><button type="button" data-vn="write" aria-pressed="false">Store</button>
 </div>
 <p class="interactive result" id="vn-result" aria-live="polite">
 </p>
-<p class="note">左边显示程序在这个内存地址能读到的值。读数、相加、存回通常涉及多条机器指令，每条都要取指。现代核心通常分设一级指令缓存和数据缓存。刚写的 16 可以先留在缓存里，稍后才写回 DRAM，游戏线程接着读这个地址就能用到新值。</p>
+<p class="note">The panel shows what the program can read at this address. Loading, adding and storing usually take several machine instructions, each of which must be fetched. Modern cores typically have separate L1 instruction and data caches. The new value, 16, can stay in cache before reaching DRAM. The same thread can already read it back.</p>
 </div>
 <div class="lab" id="capacity-lab">
   <div class="lab-top">
-<h3>同一个游戏，四种整机资源怎样变化？</h3>
+<h3>How does one game use four different resources?</h3>
 </div>
-  <p>停在桌面，Windows、驱动和后台程序照样需要内存，也会不时占用 CPU。这里用一台有 512 GB SSD、16 GB 内存和桌面 RTX 5090（32 GB 独立显存）的电脑，比较安装前、运行中和退出后。</p>
-  <div class="controls" role="group" aria-label="选择整机使用状态" aria-controls="capacity-output"><button type="button" data-stage="idle" aria-pressed="true">桌面待机</button><button type="button" data-stage="installed" aria-pressed="false">刚装好</button><button type="button" data-stage="playing" aria-pressed="false">进入地图</button><button type="button" data-stage="quit" aria-pressed="false">存档退出</button>
+  <p>Even at an idle desktop, Windows, drivers and background apps use memory and occasionally take CPU time. Compare four snapshots on a PC with a 512 GB SSD, 16 GB of RAM and a desktop RTX 5090 with 32 GB of dedicated video memory.</p>
+  <div class="controls" role="group" aria-label="Choose a system state" aria-controls="capacity-output"><button type="button" data-stage="idle" aria-pressed="true">Idle desktop</button><button type="button" data-stage="installed" aria-pressed="false">Just installed</button><button type="button" data-stage="playing" aria-pressed="false">In a map</button><button type="button" data-stage="quit" aria-pressed="false">Saved and quit</button>
 </div>
   <div class="interactive">
-<div class="usage-legend"><span><i class="use-base"></i>系统、后台及其他内容</span><span><i class="use-game"></i>本游戏</span><span><i class="use-free"></i>可用容量或空闲时间</span>
+<div class="usage-legend"><span><i class="use-base"></i>System, background and other files</span><span><i class="use-game"></i>This game</span><span><i class="use-free"></i>Available capacity or idle time</span>
 </div>
   <div id="capacity-output" aria-live="polite" aria-atomic="true">
-<section class="usage-state" data-stage-view="idle" aria-label="桌面待机">
-<div class="usage-row disk"><span class="use-name">硬盘 SSD</span><span class="use-track" aria-hidden="true"><i class="use-base" style="width:21.4844%"></i><i class="use-game" style="width:0.0000%"></i></span><strong class="value">110 / 512 GB</strong><small>其他文件 110 GB ＋ 游戏 0 GB</small>
+<section class="usage-state" data-stage-view="idle" aria-label="Idle desktop">
+<div class="usage-row disk"><span class="use-name">SSD storage</span><span class="use-track" aria-hidden="true"><i class="use-base" style="width:21.4844%"></i><i class="use-game" style="width:0.0000%"></i></span><strong class="value">110 / 512 GB</strong><small>Other files 110 GB + game 0 GB</small>
 </div>
-<div class="usage-row ram"><span class="use-name">内存 RAM</span><span class="use-track" aria-hidden="true"><i class="use-base" style="width:25.0000%"></i><i class="use-game" style="width:0.0000%"></i></span><strong class="value">4 / 16 GB</strong><small>系统和后台 4 GB ＋ 游戏 0 GB</small>
+<div class="usage-row ram"><span class="use-name">System RAM</span><span class="use-track" aria-hidden="true"><i class="use-base" style="width:25.0000%"></i><i class="use-game" style="width:0.0000%"></i></span><strong class="value">4 / 16 GB</strong><small>System and background 4 GB + game 0 GB</small>
 </div>
-<div class="usage-row vram"><span class="use-name">独立显存</span><span class="use-track" aria-hidden="true"><i class="use-base" style="width:1.8750%"></i><i class="use-game" style="width:0.0000%"></i></span><strong class="value">0.6 / 32 GB</strong><small>系统和后台 0.6 GB ＋ 游戏 0 GB</small>
+<div class="usage-row vram"><span class="use-name">Dedicated VRAM</span><span class="use-track" aria-hidden="true"><i class="use-base" style="width:1.8750%"></i><i class="use-game" style="width:0.0000%"></i></span><strong class="value">0.6 / 32 GB</strong><small>System and background 0.6 GB + game 0 GB</small>
 </div>
-<div class="usage-row cpu"><span class="use-name">CPU 利用率</span><span class="use-track" aria-hidden="true"><i class="use-base" style="width:3.0000%"></i><i class="use-game" style="width:0.0000%"></i></span><strong class="value">3%</strong><small>系统和后台 3% ＋ 游戏 0%</small>
+<div class="usage-row cpu"><span class="use-name">CPU usage</span><span class="use-track" aria-hidden="true"><i class="use-base" style="width:3.0000%"></i><i class="use-game" style="width:0.0000%"></i></span><strong class="value">3%</strong><small>System and background 3% + game 0%</small>
 </div>
-<p class="result">安装前，110 GB 是系统、其他软件和个人文件。Windows 与后台已用 4 GB 内存，桌面合成等工作占 0.6 GB 独立显存，CPU 在这一小段时间平均忙了 3%。</p>
+<p class="result">Before installation, Windows, other apps and personal files occupy 110 GB. Windows and background apps use 4 GB of RAM. Desktop composition and other graphics work use 0.6 GB of dedicated VRAM. Across this interval the CPU is busy 3% of the time.</p>
 </section>
-<section class="usage-state" data-stage-view="installed" aria-label="刚装好">
-<div class="usage-row disk"><span class="use-name">硬盘 SSD</span><span class="use-track" aria-hidden="true"><i class="use-base" style="width:21.4844%"></i><i class="use-game" style="width:17.5781%"></i></span><strong class="value">200 / 512 GB</strong><small>其他文件 110 GB ＋ 游戏 90 GB</small>
+<section class="usage-state" data-stage-view="installed" aria-label="Just installed">
+<div class="usage-row disk"><span class="use-name">SSD storage</span><span class="use-track" aria-hidden="true"><i class="use-base" style="width:21.4844%"></i><i class="use-game" style="width:17.5781%"></i></span><strong class="value">200 / 512 GB</strong><small>Other files 110 GB + game 90 GB</small>
 </div>
-<div class="usage-row ram"><span class="use-name">内存 RAM</span><span class="use-track" aria-hidden="true"><i class="use-base" style="width:25.0000%"></i><i class="use-game" style="width:0.0000%"></i></span><strong class="value">4 / 16 GB</strong><small>系统和后台 4 GB ＋ 游戏 0 GB</small>
+<div class="usage-row ram"><span class="use-name">System RAM</span><span class="use-track" aria-hidden="true"><i class="use-base" style="width:25.0000%"></i><i class="use-game" style="width:0.0000%"></i></span><strong class="value">4 / 16 GB</strong><small>System and background 4 GB + game 0 GB</small>
 </div>
-<div class="usage-row vram"><span class="use-name">独立显存</span><span class="use-track" aria-hidden="true"><i class="use-base" style="width:1.8750%"></i><i class="use-game" style="width:0.0000%"></i></span><strong class="value">0.6 / 32 GB</strong><small>系统和后台 0.6 GB ＋ 游戏 0 GB</small>
+<div class="usage-row vram"><span class="use-name">Dedicated VRAM</span><span class="use-track" aria-hidden="true"><i class="use-base" style="width:1.8750%"></i><i class="use-game" style="width:0.0000%"></i></span><strong class="value">0.6 / 32 GB</strong><small>System and background 0.6 GB + game 0 GB</small>
 </div>
-<div class="usage-row cpu"><span class="use-name">CPU 利用率</span><span class="use-track" aria-hidden="true"><i class="use-base" style="width:3.0000%"></i><i class="use-game" style="width:0.0000%"></i></span><strong class="value">3%</strong><small>系统和后台 3% ＋ 游戏 0%</small>
+<div class="usage-row cpu"><span class="use-name">CPU usage</span><span class="use-track" aria-hidden="true"><i class="use-base" style="width:3.0000%"></i><i class="use-game" style="width:0.0000%"></i></span><strong class="value">3%</strong><small>System and background 3% + game 0%</small>
 </div>
-<p class="result">安装结束、安装程序已关闭。90 GB 游戏文件叠在硬盘原有的 110 GB 上。游戏进程还没启动，桌面依然在用 CPU、内存和显存。</p>
+<p class="result">Installation has finished and the installer has closed. The 90 GB of game files join 110 GB already on disk. The game process has yet to start. The desktop continues to use CPU time, RAM and VRAM.</p>
 </section>
-<section class="usage-state" data-stage-view="playing" aria-label="进入地图">
-<div class="usage-row disk"><span class="use-name">硬盘 SSD</span><span class="use-track" aria-hidden="true"><i class="use-base" style="width:21.4844%"></i><i class="use-game" style="width:17.5781%"></i></span><strong class="value">200 / 512 GB</strong><small>其他文件 110 GB ＋ 游戏 90 GB</small>
+<section class="usage-state" data-stage-view="playing" aria-label="In a map">
+<div class="usage-row disk"><span class="use-name">SSD storage</span><span class="use-track" aria-hidden="true"><i class="use-base" style="width:21.4844%"></i><i class="use-game" style="width:17.5781%"></i></span><strong class="value">200 / 512 GB</strong><small>Other files 110 GB + game 90 GB</small>
 </div>
-<div class="usage-row ram"><span class="use-name">内存 RAM</span><span class="use-track" aria-hidden="true"><i class="use-base" style="width:25.0000%"></i><i class="use-game" style="width:50.0000%"></i></span><strong class="value">12 / 16 GB</strong><small>系统和后台 4 GB ＋ 游戏 8 GB</small>
+<div class="usage-row ram"><span class="use-name">System RAM</span><span class="use-track" aria-hidden="true"><i class="use-base" style="width:25.0000%"></i><i class="use-game" style="width:50.0000%"></i></span><strong class="value">12 / 16 GB</strong><small>System and background 4 GB + game 8 GB</small>
 </div>
-<div class="usage-row vram"><span class="use-name">独立显存</span><span class="use-track" aria-hidden="true"><i class="use-base" style="width:1.8750%"></i><i class="use-game" style="width:15.6250%"></i></span><strong class="value">5.6 / 32 GB</strong><small>系统和后台 0.6 GB ＋ 游戏 5 GB</small>
+<div class="usage-row vram"><span class="use-name">Dedicated VRAM</span><span class="use-track" aria-hidden="true"><i class="use-base" style="width:1.8750%"></i><i class="use-game" style="width:15.6250%"></i></span><strong class="value">5.6 / 32 GB</strong><small>System and background 0.6 GB + game 5 GB</small>
 </div>
-<div class="usage-row cpu"><span class="use-name">CPU 利用率</span><span class="use-track" aria-hidden="true"><i class="use-base" style="width:3.0000%"></i><i class="use-game" style="width:37.0000%"></i></span><strong class="value">40%</strong><small>系统和后台 3% ＋ 游戏 37%</small>
+<div class="usage-row cpu"><span class="use-name">CPU usage</span><span class="use-track" aria-hidden="true"><i class="use-base" style="width:3.0000%"></i><i class="use-game" style="width:37.0000%"></i></span><strong class="value">40%</strong><small>System and background 3% + game 37%</small>
 </div>
-<p class="result">安装文件还在硬盘上。地图让游戏用到 8 GB 内存和 5 GB 独立显存。这个采样窗口里，游戏占全部逻辑处理器可用运行时间的 37%，系统和后台占 3%，合计 40%。</p>
+<p class="result">The install stays on the SSD. This map uses 8 GB of RAM and 5 GB of dedicated VRAM. Across all logical processors during the sample, the game accounts for 37% of available CPU time and the system and background apps for 3%, totaling 40%.</p>
 </section>
-<section class="usage-state" data-stage-view="quit" aria-label="存档退出">
-<div class="usage-row disk"><span class="use-name">硬盘 SSD</span><span class="use-track" aria-hidden="true"><i class="use-base" style="width:21.4844%"></i><i class="use-game" style="width:17.5781%"></i></span><strong class="value">200 / 512 GB</strong><small>其他文件 110 GB ＋ 游戏 90 GB</small>
+<section class="usage-state" data-stage-view="quit" aria-label="Saved and quit">
+<div class="usage-row disk"><span class="use-name">SSD storage</span><span class="use-track" aria-hidden="true"><i class="use-base" style="width:21.4844%"></i><i class="use-game" style="width:17.5781%"></i></span><strong class="value">200 / 512 GB</strong><small>Other files 110 GB + game 90 GB</small>
 </div>
-<div class="usage-row ram"><span class="use-name">内存 RAM</span><span class="use-track" aria-hidden="true"><i class="use-base" style="width:26.8750%"></i><i class="use-game" style="width:0.0000%"></i></span><strong class="value">4.3 / 16 GB</strong><small>系统和后台 4.3 GB ＋ 游戏 0 GB</small>
+<div class="usage-row ram"><span class="use-name">System RAM</span><span class="use-track" aria-hidden="true"><i class="use-base" style="width:26.8750%"></i><i class="use-game" style="width:0.0000%"></i></span><strong class="value">4.3 / 16 GB</strong><small>System and background 4.3 GB + game 0 GB</small>
 </div>
-<div class="usage-row vram"><span class="use-name">独立显存</span><span class="use-track" aria-hidden="true"><i class="use-base" style="width:1.8750%"></i><i class="use-game" style="width:0.0000%"></i></span><strong class="value">0.6 / 32 GB</strong><small>系统和后台 0.6 GB ＋ 游戏 0 GB</small>
+<div class="usage-row vram"><span class="use-name">Dedicated VRAM</span><span class="use-track" aria-hidden="true"><i class="use-base" style="width:1.8750%"></i><i class="use-game" style="width:0.0000%"></i></span><strong class="value">0.6 / 32 GB</strong><small>System and background 0.6 GB + game 0 GB</small>
 </div>
-<div class="usage-row cpu"><span class="use-name">CPU 利用率</span><span class="use-track" aria-hidden="true"><i class="use-base" style="width:4.0000%"></i><i class="use-game" style="width:0.0000%"></i></span><strong class="value">4%</strong><small>系统和后台 4% ＋ 游戏 0%</small>
+<div class="usage-row cpu"><span class="use-name">CPU usage</span><span class="use-track" aria-hidden="true"><i class="use-base" style="width:4.0000%"></i><i class="use-game" style="width:0.0000%"></i></span><strong class="value">4%</strong><small>System and background 4% + game 0%</small>
 </div>
-<p class="result">游戏进程结束，游戏占用的 CPU 时间归零，安装文件仍然保留。此刻启动器仍开着，系统和后台共用 4.3 GB 内存，CPU 读数波动到 4%。</p>
+<p class="result">After the game process exits, its CPU time drops to zero and the install stays on disk. The launcher is still open. Windows and background apps now use 4.3 GB of RAM, and CPU usage fluctuates to 4%.</p>
 </section>
 </div>
 </div>
   <div class="fallback table-wrap">
 <table class="usage-summary">
-<caption>四个快照。每格先列整机已用，再列其中属于游戏的份额。前三行单位为 GB，最后一行是整机 CPU 时间百分比。</caption>
+<caption>Four snapshots. Each cell gives the system total followed by the game's share. The first three rows use GB. The last gives a percentage of total CPU time.</caption>
 <thead>
-<tr><th scope="col">资源</th><th scope="col">桌面待机</th><th scope="col">刚装好</th><th scope="col">进入地图</th><th scope="col">存档退出</th>
+<tr><th scope="col">Resource</th><th scope="col">Idle desktop</th><th scope="col">Just installed</th><th scope="col">In a map</th><th scope="col">Saved and quit</th>
 </tr>
 </thead>
 <tbody>
-<tr><th scope="row">硬盘 SSD</th><td>110 GB<small>游戏 0 GB</small></td><td>200 GB<small>游戏 90 GB</small></td><td>200 GB<small>游戏 90 GB</small></td><td>200 GB<small>游戏 90 GB</small></td>
+<tr><th scope="row">SSD storage</th><td>110 GB<small>Game 0 GB</small></td><td>200 GB<small>Game 90 GB</small></td><td>200 GB<small>Game 90 GB</small></td><td>200 GB<small>Game 90 GB</small></td>
 </tr>
-<tr><th scope="row">内存 RAM</th><td>4 GB<small>游戏 0 GB</small></td><td>4 GB<small>游戏 0 GB</small></td><td>12 GB<small>游戏 8 GB</small></td><td>4.3 GB<small>游戏 0 GB</small></td>
+<tr><th scope="row">System RAM</th><td>4 GB<small>Game 0 GB</small></td><td>4 GB<small>Game 0 GB</small></td><td>12 GB<small>Game 8 GB</small></td><td>4.3 GB<small>Game 0 GB</small></td>
 </tr>
-<tr><th scope="row">独立显存</th><td>0.6 GB<small>游戏 0 GB</small></td><td>0.6 GB<small>游戏 0 GB</small></td><td>5.6 GB<small>游戏 5 GB</small></td><td>0.6 GB<small>游戏 0 GB</small></td>
+<tr><th scope="row">Dedicated VRAM</th><td>0.6 GB<small>Game 0 GB</small></td><td>0.6 GB<small>Game 0 GB</small></td><td>5.6 GB<small>Game 5 GB</small></td><td>0.6 GB<small>Game 0 GB</small></td>
 </tr>
-<tr><th scope="row">CPU 利用率</th><td>3%<small>游戏 0%</small></td><td>3%<small>游戏 0%</small></td><td>40%<small>游戏 37%</small></td><td>4%<small>游戏 0%</small></td>
+<tr><th scope="row">CPU usage</th><td>3%<small>Game 0%</small></td><td>3%<small>Game 0%</small></td><td>40%<small>Game 37%</small></td><td>4%<small>Game 0%</small></td>
 </tr>
 </tbody>
 </table>
 </div>
-  <p class="note">数字是教学快照。前三行用同一套容量单位记账，忽略硬件保留空间。CPU 一行按非空闲时间计算，分母是采样期间所有逻辑处理器可用的时间之和。例如 16 个逻辑处理器中只有一个跑满一整秒，整机这一秒显示 6.25%。游戏占 37%、后台占 3% 时，个别逻辑处理器仍可能已经跑满。对照监控工具时要看它采用的计数器。为了看清相加关系，图中把共享资源只归入一边，并把很小的存档大小取整。<a class="cite" href="https://learn.microsoft.com/en-us/windows/win32/perfctrs/collecting-performance-data">微软 · 整机 CPU 使用率的采样口径</a>
+  <p class="note">These teaching examples use the same capacity convention throughout and omit hardware-reserved space. CPU usage here is busy time divided by the time available across all logical processors during the sample. One fully busy logical processor out of 16 for one second gives 6.25% for the whole machine. At 37% game plus 3% background, individual processors can already be saturated. Check which counter your monitoring tool uses. We assign each shared resource to one side and round the small save file for readability. <a class="cite" href="https://learn.microsoft.com/en-us/windows/win32/perfctrs/collecting-performance-data">Microsoft · sampling total CPU usage</a>
 </p>
-  <p class="note">退出后，仍在运行的启动器和桌面继续用资源。Windows 也可能保留读过的游戏文件。进入<strong>待机列表</strong>的缓存页可随时腾给别的程序，Windows 把它们算入「可用内存」。<a class="cite" href="https://learn.microsoft.com/en-us/windows-hardware/test/assessments/results-for-the-memory-footprint-assessment">微软 · 使用中、待机与可用内存</a><a class="cite" href="https://devblogs.microsoft.com/directx/gpus-in-the-task-manager/">微软 · 桌面合成与显存统计</a>
+  <p class="note">After exit, the launcher and desktop still use resources. Windows may also keep game files it has read. Cached pages on the <strong>standby list</strong> can be reclaimed for another program and count toward available memory. <a class="cite" href="https://learn.microsoft.com/en-us/windows-hardware/test/assessments/results-for-the-memory-footprint-assessment">Microsoft · in-use, standby and available memory</a> <a class="cite" href="https://devblogs.microsoft.com/directx/gpus-in-the-task-manager/">Microsoft · desktop composition and video memory accounting</a>
 </p>
 </div>
-<p><strong>硬盘</strong>长期保存文件，断电后还能读。<strong>内存（RAM）</strong>供正在运行的程序临时存放数据，断电会失去内容。<strong>独立显存（VRAM）</strong>在显卡上，离 GPU 很近。集成显卡则通常从系统内存中取用空间。这样就能解释为什么卸载 90 GB 的游戏会腾出硬盘空间，而关闭一堆浏览器标签更可能腾出内存。<a class="cite" href="https://www.kingston.com/cn/blog/gaming/difference-between-memory-storage-gaming">金士顿 · 游戏的内存与存储</a><a class="cite" href="https://devblogs.microsoft.com/directx/gpus-in-the-task-manager/">微软 · GPU 的专用与共享内存</a>
+<p><strong>Storage</strong> keeps files even when the power is off. <strong>System memory (RAM)</strong> holds working data and loses its contents when power is removed. <strong>Dedicated video memory (VRAM)</strong> sits beside the GPU on the graphics card. Integrated graphics typically use system RAM. Uninstalling a 90 GB game frees storage, while closing a pile of browser tabs usually frees RAM. <a class="cite" href="https://www.kingston.com/en/blog/gaming/difference-between-memory-storage-gaming">Kingston · memory and storage in games</a> <a class="cite" href="https://devblogs.microsoft.com/directx/gpus-in-the-task-manager/">Microsoft · dedicated and shared GPU memory</a>
 </p>
-<p>把侧板盖上之前，再认三样东西。<strong>主板</strong>用插槽和线路把处理器、内存、显卡和硬盘连起来。<strong>电源</strong>把墙插的交流电转换成各部件需要的直流电。<strong>散热器</strong>把芯片产生的热带走，风扇再把热量排出机箱。它们在每一帧里都在工作。</p>
+<p>Before you close the side panel, find three more parts. The <strong>motherboard</strong> connects the processor, memory, graphics card and storage through sockets, slots and traces. The <strong>power supply</strong> converts AC from the wall into DC for the components. The <strong>cooler</strong> carries heat away from the chip, and fans move that heat out of the case. All three work throughout the game.</p>
 
-<h3 id="exploded">把机箱拆开，零件各落在哪里？</h3>
+<h3 id="exploded">Where does each part go?</h3>
 <figure class="exploded">
   <div class="explode-image">
-    <img width="1450" height="966" src="assets/hardware/exploded.jpg" alt="悬浮拆解图。显卡在左上，塔式散热器在上中，两根内存在右上。CPU 和 M.2 固态盘浮在主板之上，主板中央是 CPU 插座，右边是内存插槽，下方有 PCIe 长槽。">
-    <a class="xpin" style="left:57%;top:46%" href="#mount-cpu" aria-label="1，CPU 所在位置">1</a><a class="xpin" style="left:59%;top:22%" href="#mount-cooler" aria-label="2，散热器所在位置">2</a><a class="xpin" style="left:85%;top:32%" href="#mount-ram" aria-label="3，内存条所在位置">3</a><a class="xpin" style="left:22%;top:31%" href="#mount-gpu" aria-label="4，显卡所在位置">4</a><a class="xpin" style="left:42%;top:47%" href="#mount-ssd" aria-label="5，固态盘所在位置">5</a><a class="xpin" style="left:84%;top:85%" href="#mount-board" aria-label="6，主板所在位置">6</a>
+    <img width="1450" height="966" src="assets/hardware/exploded.jpg" alt="Exploded view. The graphics card is at upper left, tower cooler at upper center and two memory sticks at upper right. The CPU and M.2 SSD float above the motherboard. The CPU socket is in the middle, DIMM slots to the right and a long PCIe slot below.">
+    <a class="xpin" style="left:57%;top:46%" href="#mount-cpu" aria-label="1, processor position">1</a> <a class="xpin" style="left:59%;top:22%" href="#mount-cooler" aria-label="2, cooler position">2</a> <a class="xpin" style="left:85%;top:32%" href="#mount-ram" aria-label="3, memory position">3</a> <a class="xpin" style="left:22%;top:31%" href="#mount-gpu" aria-label="4, graphics card position">4</a> <a class="xpin" style="left:42%;top:47%" href="#mount-ssd" aria-label="5, SSD position">5</a> <a class="xpin" style="left:84%;top:85%" href="#mount-board" aria-label="6, motherboard position">6</a>
   </div>
-  <figcaption>主板与五类悬浮部件。点编号可定位下方说明。插图用于认部件，槽位布局和装配尺寸以具体主板为准。</figcaption>
+  <figcaption>Five kinds of components float above the motherboard. Select a number to find its description. This drawing helps you identify parts. Consult the specific board manual for slot positions and clearances.</figcaption>
   <ol class="part-list">
-    <li id="mount-cpu"><b>CPU</b> 方形芯片放在主板中央的处理器插座。</li>
-<li id="mount-cooler"><b>散热器</b> 底座贴着 CPU 顶盖，热管和鳍片把热量带到气流中。</li>
-<li id="mount-ram"><b>内存条</b> 长边的金手指插进 CPU 旁的 DIMM 槽。</li>
-<li id="mount-gpu"><b>独立显卡</b> 接主板长 PCIe 槽。桌面 RTX 5090 另外从电源取电。</li>
-<li id="mount-ssd"><b>M.2 SSD</b> 短边接 M.2 插座，另一端固定，盘体平贴主板方向。</li>
-<li id="mount-board"><b>主板</b> 连接各部件。它上面的 CPU 插座、DIMM 和 PCIe 插槽分别承担不同工作。</li>
+    <li id="mount-cpu"><b>CPU</b> The square chip sits in the processor socket near the middle of the board.</li>
+<li id="mount-cooler"><b>cooler</b> Its base contacts the CPU heat spreader. Heat pipes and fins carry heat into the airflow.</li>
+<li id="mount-ram"><b>Memory sticks</b> The gold contacts along the long edge fit a DIMM slot next to the CPU.</li>
+<li id="mount-gpu"><b>Graphics card</b> It fits a long PCIe slot. A desktop RTX 5090 also takes power directly from the PSU.</li>
+<li id="mount-ssd"><b>M.2 SSD</b> The short edge fits the M.2 socket, and the other end is secured so the drive lies parallel to the board.</li>
+<li id="mount-board"><b>motherboard</b> It connects the components. Its CPU socket, DIMM slots and PCIe slots each serve a different purpose.</li>
   </ol>
 </figure>
 </section>

@@ -129,6 +129,7 @@ dd {
   box-shadow: 0 4px 0 -2px #fff;
 }
 .mast-links {
+  margin-inline-start: auto;
   gap: 26px;
   font-size: 13px;
   font-weight: 650;
@@ -137,6 +138,29 @@ dd {
   text-decoration: none;
   color: var(--sub);
   padding: 7px 0;
+}
+.language-link {
+  color: var(--blue);
+  font-size: 14px;
+  font-weight: 650;
+  white-space: nowrap;
+  text-underline-offset: 0.2em;
+  margin-inline-start: 0.8em;
+}
+@media screen and (max-width: 660px) {
+  .mast-inner {
+    flex-wrap: wrap;
+    padding-block: 9px;
+    row-gap: 2px;
+  }
+  .mast-links {
+    order: 3;
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+  }
+  .language-link {
+    margin-inline-start: auto;
+  }
 }
 .mast-links a:hover {
   color: var(--blue);
@@ -1042,7 +1066,7 @@ kbd {
     gap: 25px;
   }
   h1 {
-    font-size: clamp(47px, 12vw, 63px);
+    font-size: clamp(39px, 10.7vw, 58px);
     margin: 13px 0;
   }
   .hero-text {
@@ -1253,6 +1277,7 @@ html.enhanced .when-interactive {
     max-width: none;
   }
   .mast-links,
+  .language-link,
   .hero-actions,
   .index,
   .skip,
@@ -1688,7 +1713,7 @@ html.enhanced .when-interactive {
   color: var(--sub);
 }
 .clock-strip > div {
-  grid-template-columns: 94px minmax(0, 1fr) 32px;
+  grid-template-columns: 94px minmax(0, 1fr) max-content;
 }
 .clock-strip small {
   white-space: nowrap;
@@ -2028,7 +2053,7 @@ html.enhanced .effect-case {
     padding-inline: 4px;
   }
   .clock-strip > div {
-    grid-template-columns: 79px minmax(0, 1fr) 24px;
+    grid-template-columns: 79px minmax(0, 1fr) max-content;
     gap: 5px;
   }
   .fps-group {
@@ -2767,7 +2792,7 @@ html.enhanced .effect-case {
   }
   .gc-steps > div {
     display: grid;
-    grid-template-columns: minmax(105px, 1fr) minmax(88px, 0.7fr);
+    grid-template-columns: minmax(0, 1fr) max-content;
     gap: 8px;
     align-items: center;
   }
