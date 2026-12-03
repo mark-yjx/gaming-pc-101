@@ -1,0 +1,56 @@
+name: Publish both editions
+
+on:
+  push:
+    branches: [en, zh-cn]
+  workflow_dispatch:
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out English
+        uses: actions/checkout@v6
+        with:
+          ref: en
+          path: en
+          persist-credentials: false
+      - name: Check out Simplified Chinese
+        uses: actions/checkout@v6
+        with:
+          ref: zh-cn
+          path: zh-cn
+          persist-credentials: false
+      - name: Verify and assemble both editions
+        run: |
+          python3 en/scripts/build.py --check
+          python3 zh-cn/scripts/build.py --check
+          mkdir -p site/zh-cn
+          cp en/index.html site/index.html
+          cp zh-cn/index.html site/zh-cn/index.html
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Publish to GitHub Pages
+        id: publish
+        uses: actions/deploy-pages@v4

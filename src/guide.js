@@ -265,7 +265,9 @@
       window.requestAnimationFrame(markChapter);
     }
   }
+  const languageLink = document.querySelector(".language-link");
   function revealDestination() {
+    languageLink.hash = window.location.hash;
     const target = document.getElementById(window.location.hash.slice(1));
     if (target) {
       let details = target.closest("details");

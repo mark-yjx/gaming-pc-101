@@ -94,6 +94,11 @@ async function check(engine) {
     await page.goto(url + "#irq");
     assert.equal(await page.locator("#irq").getAttribute("open"), "");
 
+    assert.equal(await page.locator("html").getAttribute("lang"), "zh-CN");
+    const switcher = page.locator(".language-link");
+    assert.equal(await switcher.getAttribute("hreflang"), "en");
+    assert.equal(await switcher.evaluate((a) => a.href), "https://mark-yjx.github.io/gaming-pc-101/#irq");
+
     const flipbookText = await page
       .locator(".shot")
       .evaluateAll((frames) =>
